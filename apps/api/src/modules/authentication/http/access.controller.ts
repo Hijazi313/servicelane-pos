@@ -3,10 +3,12 @@ import {
   Get,
   Post,
   Patch,
+  Put,
   Req,
   Res,
   Body,
   Param,
+  Query,
   HttpCode,
 } from "@nestjs/common";
 import {
@@ -21,10 +23,26 @@ import {
 } from "./access-http.helpers.js";
 import { AccessEntry } from "./access-entry.decorator.js";
 import { canonicalSource } from "./configuration.js";
+import { HttpContract } from '../../../infrastructure/http/http-contract.decorator.js';
+import { DtoValidationPipe } from '../../../infrastructure/http/dto-validation.pipe.js';
+import { SessionSettingsDto } from './session-settings.dto.js';
+import { EmptyQueryDto } from '../../../infrastructure/http/empty-query.dto.js';
 
 @Controller("api/v1")
 export class AccessController {
   constructor(private readonly access: AccessService) {}
+  @Get('business/session-settings')
+  @AccessEntry('administrator')
+  @HttpContract()
+  sessionSettings(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto) {
+    return this.access.sessionSettings(proof(request));
+  }
+  @Put('business/session-settings')
+  @AccessEntry('administrator')
+  @HttpContract()
+  updateSessionSettings(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto, @Body(new DtoValidationPipe()) body: SessionSettingsDto) {
+    return this.access.updateSessionSettings(proof(request), body);
+  }
   private session(reply: AccessReply, result: SessionResult) {
     reply.header("Set-Cookie", [
       cookie("__Host-session", result.sessionToken),
@@ -83,8 +101,13 @@ export class AccessController {
   }
   @Get("context")
   @AccessEntry("staff")
-  context(@Req() request: AccessRequest) {
-    return this.access.me(proof(request), true);
+  async context(@Req() request: AccessRequest) {
+    const result = await this.access.me(proof(request), true);
+    if ('sessionIdleMinutes' in result) {
+      const { sessionIdleMinutes: _sessionIdleMinutes, ...publicContext } = result;
+      return publicContext;
+    }
+    return result;
   }
   @Post("auth/password")
   @HttpCode(200)

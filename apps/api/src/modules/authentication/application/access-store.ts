@@ -24,6 +24,7 @@ export interface AccessUnit {
   getSession(digest: string): Promise<Session | undefined>;
   saveSession(session: Session): Promise<void>;
   revokeSessions(accountId: string, now: Date): Promise<void>;
+  deleteIdleSessions(businessId: string, before: Date): Promise<void>;
   getPrelogin(digest: string): Promise<Prelogin | undefined>;
   savePrelogin(prelogin: Prelogin): Promise<void>;
   deletePrelogin(digest: string): Promise<void>;
@@ -32,7 +33,7 @@ export interface AccessUnit {
   deleteLimit(kind: Limit['kind'], key: string): Promise<void>;
   countLimits(kind: Limit['kind']): Promise<number>;
   event(event: SecurityEvent, now: Date): Promise<void>;
-  cleanup(now: Date): Promise<void>;
+  cleanup(now: Date, businessId: string, idleMinutes: number | null): Promise<void>;
 }
 export abstract class AccessStore {
   abstract run<T>(work: (unit: AccessUnit) => Promise<T>): Promise<T>;

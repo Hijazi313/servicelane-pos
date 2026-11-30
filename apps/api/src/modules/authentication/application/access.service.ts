@@ -44,8 +44,9 @@ export class AccessService {
   private async principal(unit: AccessUnit, proof: Proof, admin = false, restricted = false) {
     const key = tokenDigest(proof.session);
     const session = key ? await unit.getSession(key) : undefined;
-    if (!session || !sessionActive(session, this.now())) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
+    if (!session) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
     const context = await this.bound(unit);
+    if (!sessionActive(session, this.now(), context.sessionIdleMinutes)) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
     if (session.businessId !== context.businessId) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
     const account = await unit.findAccount(context.businessId, { id: session.accountId });
     if (!account || account.status !== 'active') throw new AccessError('UNAUTHENTICATED', 'Authentication required');
@@ -188,7 +189,7 @@ export class AccessService {
     return this.execute('logout', () => this.store.run(async (unit) => {
       const key = tokenDigest(proof.session); const session = key ? await unit.getSession(key) : undefined;
       // Pre-login proof must not turn an active-session logout into a no-op.
-      if (session && sessionActive(session, this.now())) this.csrf(proof, session.csrfToken);
+      if (session && sessionActive(session, this.now(), (await this.bound(unit)).sessionIdleMinutes)) this.csrf(proof, session.csrfToken);
       if (session && sameToken(proof.csrf, session.csrfToken)) {
         // A retained expired/revoked session can prove an idempotent logout, but never authorize work.
         await unit.saveSession({ ...session, revokedAt: session.revokedAt ?? this.now() });
@@ -202,6 +203,26 @@ export class AccessService {
       await this.touch(unit, session);
       return contextOnly ? context : safeAccount(account);
     }));
+  }
+  async sessionSettings(proof: Proof) {
+    return this.execute('read', () => this.store.run(async unit => {
+      const { session, context } = await this.principal(unit, proof, true);
+      await this.touch(unit, session);
+      return { idleMinutes: context.sessionIdleMinutes };
+    }));
+  }
+  async updateSessionSettings(proof: Proof, value: unknown) {
+    const input = object(value, ['idleMinutes']);
+    const minutes = input.idleMinutes;
+    if (minutes !== null && (typeof minutes !== 'number' || !Number.isInteger(minutes) || minutes < 1 || minutes > 720)) throw new AccessError('INVALID_INPUT', 'Inactivity timeout must be 1–720 minutes or disabled');
+    return this.authorized(proof, 'administrator', async (unit, _account, context) => {
+      const current = context.sessionIdleMinutes;
+      if (current !== null) {
+        await unit.deleteIdleSessions(context.businessId, new Date(this.now().getTime() - current * 60_000));
+      }
+      await this.business.setSessionIdleMinutes(context.businessId, minutes, unit.context);
+      return { idleMinutes: minutes };
+    });
   }
   async cashierReadContext(proof: Proof) {
     return this.execute('read', () => this.store.run(async unit => {

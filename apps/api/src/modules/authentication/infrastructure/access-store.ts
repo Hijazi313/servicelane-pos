@@ -6,6 +6,7 @@ import { inTransaction, transactionDatabase, type TransactionContext } from '../
 import { AccessStore, type AccessUnit, type Account, type Limit, type Prelogin, type SecurityEvent, type Session } from '../application/access-store.js';
 import { staffAccounts, staffBranchGrants, staffCredentials } from './schema.js';
 import { accessLimits, accessPrelogins, accessSecurityEvents, accessSessions } from './access-schema.js';
+import { BusinessService } from '../../business/public.js';
 
 class PostgresAccessUnit implements AccessUnit {
   constructor(readonly context: TransactionContext) {}
@@ -34,6 +35,7 @@ class PostgresAccessUnit implements AccessUnit {
   async getSession(digest: string): Promise<Session | undefined> { return (await this.db.select().from(accessSessions).where(eq(accessSessions.digest, digest)))[0]; }
   async saveSession(session: Session): Promise<void> { await this.db.insert(accessSessions).values(session).onConflictDoUpdate({ target: accessSessions.digest, set: { lastActivityAt: session.lastActivityAt, revokedAt: session.revokedAt } }); }
   async revokeSessions(accountId: string, now: Date): Promise<void> { await this.db.update(accessSessions).set({ revokedAt: now }).where(eq(accessSessions.accountId, accountId)); }
+  async deleteIdleSessions(businessId: string, before: Date): Promise<void> { await this.db.delete(accessSessions).where(and(eq(accessSessions.businessId, businessId), lte(accessSessions.lastActivityAt, before))); }
   async getPrelogin(digest: string): Promise<Prelogin | undefined> { return (await this.db.select().from(accessPrelogins).where(eq(accessPrelogins.digest, digest)))[0]; }
   async savePrelogin(prelogin: Prelogin): Promise<void> { await this.db.insert(accessPrelogins).values(prelogin); }
   async deletePrelogin(digest: string): Promise<void> { await this.db.delete(accessPrelogins).where(eq(accessPrelogins.digest, digest)); }
@@ -42,10 +44,11 @@ class PostgresAccessUnit implements AccessUnit {
   async deleteLimit(kind: Limit['kind'], key: string): Promise<void> { await this.db.delete(accessLimits).where(and(eq(accessLimits.kind, kind), eq(accessLimits.key, key))); }
   async countLimits(kind: Limit['kind']): Promise<number> { return (await this.db.select({ value: count() }).from(accessLimits).where(eq(accessLimits.kind, kind)))[0]!.value; }
   async event(event: SecurityEvent, now: Date): Promise<void> { await this.db.insert(accessSecurityEvents).values({ id: randomUUID(), ...event, occurredAt: now }); }
-  async cleanup(now: Date): Promise<void> {
+  async cleanup(now: Date, businessId: string, idleMinutes: number | null): Promise<void> {
     const prelogins = this.db.select({ digest: accessPrelogins.digest }).from(accessPrelogins).where(lte(accessPrelogins.expiresAt, now)).limit(100);
     await this.db.delete(accessPrelogins).where(inArray(accessPrelogins.digest, prelogins));
-    const sessions = this.db.select({ digest: accessSessions.digest }).from(accessSessions).where(or(isNotNull(accessSessions.revokedAt), lte(accessSessions.lastActivityAt, new Date(now.getTime() - 30 * 60_000)), lte(accessSessions.createdAt, new Date(now.getTime() - 12 * 60 * 60_000)))).limit(100);
+    const idleExpired = idleMinutes === null ? undefined : and(eq(accessSessions.businessId, businessId), lte(accessSessions.lastActivityAt, new Date(now.getTime() - idleMinutes * 60_000)));
+    const sessions = this.db.select({ digest: accessSessions.digest }).from(accessSessions).where(or(isNotNull(accessSessions.revokedAt), lte(accessSessions.createdAt, new Date(now.getTime() - 12 * 60 * 60_000)), idleExpired)).limit(100);
     await this.db.delete(accessSessions).where(inArray(accessSessions.digest, sessions));
     // Composite keys are selected/deleted together; each cleanup remains bounded.
     const limits = await this.db.select({ kind: accessLimits.kind, key: accessLimits.key }).from(accessLimits).where(lte(accessLimits.expiresAt, now)).limit(100);
@@ -58,7 +61,7 @@ export class PostgresAccessStore extends AccessStore implements OnModuleInit, On
   private readonly logger = new Logger(PostgresAccessStore.name);
   private timer?: ReturnType<typeof setInterval>;
   private cleaning = false;
-  constructor(private readonly database: DatabaseService) { super(); }
+  constructor(private readonly database: DatabaseService, private readonly business: BusinessService) { super(); }
   async run<T>(work: (unit: AccessUnit) => Promise<T>): Promise<T> {
     return inTransaction(this.database.db, async (context) => {
       // Fixed installation-local lock shared by every access transaction/worker.
@@ -70,7 +73,10 @@ export class PostgresAccessStore extends AccessStore implements OnModuleInit, On
     this.timer = setInterval(() => {
       if (this.cleaning) return;
       this.cleaning = true;
-      void this.run((unit) => unit.cleanup(new Date())).catch(() => this.logger.warn('Access cleanup unavailable')).finally(() => { this.cleaning = false; });
+      void this.run(async unit => {
+        const context = await this.business.resolveInstallationContext(unit.context);
+        await unit.cleanup(new Date(), context.businessId, context.sessionIdleMinutes);
+      }).catch(() => this.logger.warn('Access cleanup unavailable')).finally(() => { this.cleaning = false; });
     }, 60_000);
     this.timer.unref();
   }

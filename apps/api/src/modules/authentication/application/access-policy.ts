@@ -19,10 +19,10 @@ export function tokenDigest(value: string | undefined): string | undefined {
 export function sameToken(one: string | undefined, two: string): boolean {
   return typeof one === 'string' && /^[A-Za-z0-9_-]{43}$/.test(one) && one.length === two.length && timingSafeEqual(Buffer.from(one), Buffer.from(two));
 }
-export function sessionActive(session: Session, now: Date): boolean {
+export function sessionActive(session: Session, now: Date, idleMinutes: number | null = 30): boolean {
   const age = now.getTime() - session.createdAt.getTime();
   const idle = now.getTime() - session.lastActivityAt.getTime();
-  return session.revokedAt === null && age >= 0 && idle >= 0 && age < 12 * 60 * 60_000 && idle < 30 * 60_000;
+  return session.revokedAt === null && age >= 0 && idle >= 0 && age < 12 * 60 * 60_000 && (idleMinutes === null || idle < idleMinutes * 60_000);
 }
 export function safeAccount(account: Account) {
   return { id: account.id, businessId: account.businessId, username: account.username, displayName: account.displayName,

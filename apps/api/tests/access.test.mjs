@@ -9,7 +9,7 @@ const replacement = 'a new valid local password';
 const denies = (promise, reason, message) => assert.rejects(promise, e => { assert.equal('status' in e, false); assert.equal('retryAfter' in e, false); return e.reason === reason && (!message || e.message === message); });
 function fixture() {
   const businessId = randomUUID(), branchId = randomUUID();
-  let state = { accounts: new Map(), sessions: new Map(), prelogin: new Map(), limits: new Map(), events: [] };
+  let state = { accounts: new Map(), sessions: new Map(), prelogin: new Map(), limits: new Map(), events: [], idleMinutes: 30 };
   let clock = Date.UTC(2026, 9, 12), queue = Promise.resolve();
   const store = { failed: false, run(work) {
     const result = queue.then(async () => {
@@ -23,6 +23,7 @@ function fixture() {
         getSession: async key => structuredClone(state.sessions.get(key)),
         saveSession: async s => { state.sessions.set(s.digest, structuredClone(s)); },
         revokeSessions: async (id, now) => { for (const s of state.sessions.values()) if (s.accountId === id) s.revokedAt = now; },
+        deleteIdleSessions: async (bid, before) => { for (const [key, session] of state.sessions) if (session.businessId === bid && session.lastActivityAt <= before) state.sessions.delete(key); },
         getPrelogin: async key => structuredClone(state.prelogin.get(key)),
         savePrelogin: async s => { state.prelogin.set(s.digest, structuredClone(s)); },
         deletePrelogin: async key => { state.prelogin.delete(key); },
@@ -37,7 +38,8 @@ function fixture() {
     queue = result.catch(() => {}); return result;
   } };
   const business = {
-    resolveInstallationContext: async () => ({ businessId, branchId }),
+    resolveInstallationContext: async () => ({ businessId, branchId, sessionIdleMinutes: state.idleMinutes }),
+    setSessionIdleMinutes: async (bid, minutes) => { assert.equal(bid, businessId); state.idleMinutes = minutes; },
     validateBranchOwnership: async (bid, branch) => { if (bid !== businessId || branch !== branchId) throw new Error('foreign ownership'); },
   };
   const hasher = { calls: [], hash: async p => { hasher.calls.push('hash'); return `hash:${p}`; }, verify: async (p, h) => { hasher.calls.push('verify'); return h === `hash:${p}`; }, dummy: async () => { hasher.calls.push('dummy'); return false; } };
@@ -51,6 +53,29 @@ function fixture() {
   const proof = s => ({ session: s.sessionToken, csrf: s.csrfToken });
   return { service, store, business, hasher, businessId, branchId, account, pre, login, proof, state: () => state, advance: ms => { clock += ms; } };
 }
+
+test('business inactivity setting changes expiry without reviving expired sessions', async () => {
+  const f = fixture(), admin = f.account(), staff = f.account({ role: 'staff' });
+  const oldStaff = await f.login(staff);
+  f.advance(31 * 60_000);
+  const administrator = await f.login(admin), p = f.proof(administrator);
+  await denies(f.service.me(f.proof(oldStaff)), 'UNAUTHENTICATED');
+  assert.deepEqual(await f.service.updateSessionSettings(p, { idleMinutes: 60 }), { idleMinutes: 60 });
+  await denies(f.service.me(f.proof(oldStaff)), 'UNAUTHENTICATED');
+  const current = await f.login(staff);
+  f.advance(40 * 60_000);
+  await f.service.me(f.proof(current));
+  await denies(f.service.updateSessionSettings(f.proof(current), { idleMinutes: null }), 'FORBIDDEN');
+  const freshAdmin = f.proof(await f.login(admin));
+  await denies(f.service.updateSessionSettings({ ...freshAdmin, csrf: 'wrong' }, { idleMinutes: null }), 'FORBIDDEN');
+  assert.deepEqual(await f.service.updateSessionSettings(freshAdmin, { idleMinutes: null }), { idleMinutes: null });
+  const disabled = await f.login(staff);
+  f.advance(11 * 60 * 60_000);
+  await f.service.me(f.proof(disabled));
+  f.advance(60 * 60_000);
+  await denies(f.service.me(f.proof(disabled)), 'UNAUTHENTICATED');
+  for (const value of [-1, 0, 721, 1.5, '30', undefined]) await denies(f.service.updateSessionSettings(freshAdmin, { idleMinutes: value }), 'INVALID_INPUT');
+});
 
 test('staff lifecycle enforces roles, initial change, safe outputs and last administrator', async () => {
   const f = fixture(), admin = f.account(), session = await f.login(admin), p = f.proof(session);

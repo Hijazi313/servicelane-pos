@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Module, Controller, Get } from '@nestjs/common';
-import { NestFactory, Reflector, APP_GUARD, APP_FILTER } from '@nestjs/core';
+import { NestFactory, Reflector, APP_GUARD, APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import { HealthController } from '../dist/ba02-check/infrastructure/health.controller.js';
 import { DatabaseService } from '../dist/ba02-check/infrastructure/database/database.service.js';
@@ -12,6 +12,8 @@ import { AccessExceptionFilter } from '../dist/ba02-check/modules/authentication
 import { AccessHttpConfiguration, readAccessHttpConfiguration, canonicalSource } from '../dist/ba02-check/modules/authentication/http/configuration.js';
 import { AccessService } from '../dist/ba02-check/modules/authentication/application/access.service.js';
 import { AccessError } from '../dist/ba02-check/modules/authentication/application/access-policy.js';
+import { HttpContractGuard } from '../dist/ba02-check/infrastructure/http/http-contract.guard.js';
+import { HttpResponseInterceptor } from '../dist/ba02-check/infrastructure/http/http-response.interceptor.js';
 
 async function harness() {
   const calls = [];
@@ -26,6 +28,8 @@ async function harness() {
     me: async () => ({ account }),
     changePassword: async () => result,
     list: async () => [account],
+    sessionSettings: async () => ({ idleMinutes: 30 }),
+    updateSessionSettings: async (_proof, value) => value,
   };
   class UndeclaredController { read() { return 'must not execute'; } }
   Controller('undeclared')(UndeclaredController);
@@ -35,7 +39,9 @@ async function harness() {
     { provide: AccessService, useValue: stub },
     { provide: DatabaseService, useValue: database },
     { provide: AccessHttpConfiguration, useValue: new AccessHttpConfiguration('https://pos.test', 'pos.test', ['127.0.0.1']) },
+    { provide: APP_GUARD, useClass: HttpContractGuard },
     { provide: APP_GUARD, useFactory: (reflector, config, access) => new AccessBoundaryGuard(reflector, config, access), inject: [Reflector, AccessHttpConfiguration, AccessService] },
+    { provide: APP_INTERCEPTOR, useClass: HttpResponseInterceptor },
     { provide: APP_FILTER, useClass: AccessExceptionFilter },
   ] })(TestModule);
   const app = await NestFactory.create(TestModule, new FastifyAdapter({ trustProxy: ['127.0.0.1'], bodyLimit: 16384 }), { logger: false, abortOnError: false });
@@ -48,6 +54,32 @@ async function harness() {
   };
   return { app, request, stub, calls, database };
 }
+
+test('session settings HTTP route validates enabled and disabled values and requires administrator admission', async () => {
+  const h = await harness();
+  try {
+    const request = payload => h.request({ method: 'PUT', url: '/api/v1/business/session-settings', payload });
+    assert.equal((await h.request({ method: 'GET', url: '/api/v1/business/session-settings' })).json().data.idleMinutes, 30);
+    for (const idleMinutes of [1, 720, null]) {
+      const response = await request({ idleMinutes });
+      assert.equal(response.statusCode, 200); assert.equal(response.json().data.idleMinutes, idleMinutes);
+    }
+    for (const payload of [{}, { idleMinutes: 0 }, { idleMinutes: 721 }, { idleMinutes: '30' }, { idleMinutes: 30, other: true }]) {
+      assert.equal((await request(payload)).statusCode, 400);
+    }
+    h.stub.authorize = async (_proof, admin) => { if (admin) throw new AccessError('FORBIDDEN', 'Denied'); };
+    assert.equal((await request({ idleMinutes: null })).statusCode, 403);
+  } finally { await h.app.close(); }
+});
+
+test('existing context response does not expose the new internal session setting', async () => {
+  const h = await harness();
+  try {
+    h.stub.me = async () => ({ businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 90 });
+    const response = await h.request({ method: 'GET', url: '/api/v1/context' });
+    assert.deepEqual(response.json(), { businessId: 'business-a', branchId: 'branch-a' });
+  } finally { await h.app.close(); }
+});
 
 test('real HTTP boundary enforces exact origin, authority and HTTPS before invoking login', async () => {
   const h = await harness();

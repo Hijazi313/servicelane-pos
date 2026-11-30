@@ -27,7 +27,9 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
-| Cashier order capture | `codex/cashier-order-capture`, `/Users/macbookpro/Documents/personal/restaurant-pos-custom` | Primary agent | Based on `main` at `e32c065`; local only, publication unauthorized | [Cashier capture](frontend/cashier-order-capture.md) |
+| Cashier order capture | Source on `main`; no active checkout assignment | Unassigned | Review and user acceptance remain pending | [Cashier capture](frontend/cashier-order-capture.md) |
+| Saved-orders access optimization | `codex/orders-single-auth`, `/Users/macbookpro/Documents/personal/restaurant-pos-custom` | Primary agent | Local commits on `main` at `992822f`; publication unauthorized | [Order listing](../../apps/api/src/modules/orders/docs/features/capture/order-list.md#single-access-check--2026-12-01) |
+| Business session inactivity setting | `codex/orders-single-auth`, same checkout | Primary agent | Local work alongside access optimization; migration 0008 applied on the configured database to restore session checks; publication unauthorized | [Access specification](../../apps/api/src/modules/authentication/docs/features/access/spec.md#business-session-inactivity-setting--2026-12-01) |
 
 ## Historical records
 

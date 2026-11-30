@@ -12,6 +12,8 @@ This is an index of selected cross-application issues and their current evidence
 
 **Hypothesis, not confirmed cause:** Remote query latency and serialized access work contribute to the delay. Existing evidence does not quantify lock wait, individual authorization/database stages or performance of other workflows. The intended deployment topology uses a local database; no local-installation performance claim has been verified.
 
+**User observation — 2026-12-01:** The user reports that saved-order listing is fast after its single-access-check change, while the Menu API remains slow. No timing or request-level breakdown was supplied; this does not establish the Menu bottleneck or quantify the improvement.
+
 **Proposed next actions:**
 
 1. Measure connection acquisition, lock wait, authorization and Menu operations for representative requests without logging credentials, tokens or customer data. Establish a comparison baseline and agreed target before selecting changes.

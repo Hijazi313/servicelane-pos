@@ -51,6 +51,7 @@ export function HomeScreen() {
     <Typography.Paragraph type="secondary">Choose a task to continue.</Typography.Paragraph>
     <Button type="primary" onClick={() => void navigate({ to: '/cashier' })}>Cashier</Button>{' '}
     {account?.role === 'administrator' && <Button type="primary" onClick={() => void navigate({ to: '/menu' })}>Manage menu</Button>}{' '}
+    {account?.role === 'administrator' && <Button onClick={() => void navigate({ to: '/session-settings' })}>Session settings</Button>}{' '}
     <Button onClick={() => void signOut()} loading={pending}>Sign out</Button>
   </AccessLayout>;
 }
