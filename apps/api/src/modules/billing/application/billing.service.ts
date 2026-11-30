@@ -21,8 +21,8 @@ export class BillingService {
     if (!('business' in context)) throw new BillingError('BILLING_UNAVAILABLE');
     return { businessId: context.businessId, branchId: context.branchId };
   }
-  async getPolicy(proof: Proof): Promise<PolicyView> {
-    return await this.store.policy(await this.context(proof)) ?? initialPolicy();
+  async getPolicy(proof: Proof, verified?: BillingScope): Promise<PolicyView> {
+    return await this.store.policy(verified ?? await this.context(proof)) ?? initialPolicy();
   }
   async replacePolicy(proof: Proof, input: unknown): Promise<PolicyView> {
     const replacement = normalizePolicyReplacement(input);
@@ -99,8 +99,8 @@ export class BillingService {
       return bill;
     });
   }
-  async get(proof: Proof, input: unknown): Promise<BillView> {
-    const orderId = identifier(input), scope = await this.context(proof);
+  async get(proof: Proof, input: unknown, verified?: BillingScope): Promise<BillView> {
+    const orderId = identifier(input), scope = verified ?? await this.context(proof);
     const record = await this.store.forOrder(scope, orderId);
     if (!record) throw new BillingError('BILL_NOT_FOUND');
     return record.bill;

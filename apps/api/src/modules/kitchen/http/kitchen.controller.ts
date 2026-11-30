@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, Put, Query, Req, Res, UseFilters } from '@nestjs/common';
-import { AccessEntry, proof, type AccessRequest } from '../../authentication/http/public.js';
+import { AccessEntry, proof, staffReadContext, type AccessRequest } from '../../authentication/http/public.js';
 import { HttpContract } from '../../../infrastructure/http/http-contract.decorator.js';
 import { DtoValidationPipe } from '../../../infrastructure/http/dto-validation.pipe.js';
 import { EmptyQueryDto } from '../../../infrastructure/http/empty-query.dto.js';
@@ -22,18 +22,18 @@ export class KitchenController {
     reply.header('Location', `/api/v1/kitchen/tickets/${ticket.id}`);
     return ticket;
   }
-  @Get() @AccessEntry('staff') @HttpContract()
+  @Get() @AccessEntry('staff-read-context') @HttpContract()
   async list(@Req() request: AccessRequest,
     @Query(new DtoValidationPipe('query')) query: TicketQueueQueryDto,
   ): Promise<HttpPage<TicketSummary>> {
-    const page = await this.kitchen.list(proof(request), query);
+    const page = await this.kitchen.list(proof(request), query, staffReadContext(request));
     return new HttpPage(page.tickets, page.nextCursor ?? null);
   }
-  @Get(':id') @AccessEntry('staff') @HttpContract()
+  @Get(':id') @AccessEntry('staff-read-context') @HttpContract()
   get(@Req() request: AccessRequest,
     @Param(new DtoValidationPipe('path')) params: TicketParamsDto,
     @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto,
-  ): Promise<TicketView> { return this.kitchen.get(proof(request), params.id); }
+  ): Promise<TicketView> { return this.kitchen.get(proof(request), params.id, staffReadContext(request)); }
   @Put(':id/state') @AccessEntry('staff') @HttpContract()
   advance(@Req() request: AccessRequest,
     @Param(new DtoValidationPipe('path')) params: TicketParamsDto,

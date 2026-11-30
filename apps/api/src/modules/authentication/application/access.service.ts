@@ -224,9 +224,9 @@ export class AccessService {
       return { idleMinutes: minutes };
     });
   }
-  async cashierReadContext(proof: Proof) {
+  async cashierReadContext(proof: Proof, admin = false) {
     return this.execute('read', () => this.store.run(async unit => {
-      const { session, account, context } = await this.principal(unit, proof);
+      const { session, account, context } = await this.principal(unit, proof, admin);
       await this.touch(unit, session);
       return { actorId: account.id, actorRole: account.role, installation: context };
     }));

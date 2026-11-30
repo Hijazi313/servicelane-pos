@@ -49,9 +49,9 @@ export class OrdersController {
     return new HttpPage(page.items, page.nextCursor);
   }
   @Get("capture-policy")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   policy(@Req() request: AccessRequest) {
-    return this.orders.policy(proof(request));
+    return this.orders.policy(proof(request), staffReadContext(request));
   }
   @Put("capture-policy")
   @AccessEntry("administrator")
@@ -59,8 +59,8 @@ export class OrdersController {
     return this.orders.updatePolicy(proof(request), value);
   }
   @Get(":id")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   get(@Req() request: AccessRequest, @Param("id") id: string) {
-    return this.orders.get(proof(request), id);
+    return this.orders.get(proof(request), id, staffReadContext(request));
   }
 }

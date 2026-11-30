@@ -22,7 +22,9 @@ async function harness() {
   let state = { catalogue: [], account: { id: randomUUID(), businessId: installation.businessId, branchIds: [installation.branchId], role: 'administrator', status: 'active', passwordChangeRequired: false }, session: { digest: digest(sessionToken), businessId: installation.businessId, createdAt: now, lastActivityAt: now, revokedAt: null, csrfToken: csrf } };
   state.session.accountId = state.account.id;
   let queue = Promise.resolve();
+  let accessRuns = 0;
   const store = { run(work) {
+    accessRuns++;
     const result = queue.then(async () => {
       const before = structuredClone(state);
       try { return await work({ context: { id: Symbol() }, getSession: async key => key === state.session.digest ? structuredClone(state.session) : undefined, findAccount: async business => business === installation.businessId ? structuredClone(state.account) : undefined, saveSession: async session => { state.session = structuredClone(session); } }); }
@@ -47,10 +49,29 @@ async function harness() {
   const app = await NestFactory.create(TestModule, createHttpAdapter({ trustedProxies: ['127.0.0.1'], bodyLimit: REQUEST_BODY_LIMIT_BYTES }, () => {}), { logger: false, abortOnError: false });
   await app.init(); await app.getHttpAdapter().getInstance().ready();
   const request = (method, path, payload, overrides = {}) => app.inject({ method, url: '/api/v1/menu' + path, ...(payload === undefined ? {} : { payload }), headers: { host: 'pos.test', 'x-forwarded-proto': 'https', origin: 'https://pos.test', cookie: `__Host-session=${sessionToken}`, 'x-csrf-token': csrf, ...overrides } });
-  return { app, request, state: () => state, installation };
+  return { app, request, state: () => state, installation, accessRuns: () => accessRuns };
 }
 const definition = { kind: 'item', name: 'Burger', active: true, sized: false, variants: [{ name: 'Default', price: '450', active: true }], addOnGroups: [] };
 const editable = row => { const { id, revision, currencyCode, scale, ...definition } = row; return definition; };
+
+test('Menu reads use one access transaction and preserve administrator restrictions', async () => {
+  const h = await harness();
+  try {
+    const created = await h.request('POST', '/offerings', { definition });
+    const id = created.json().id;
+    for (const [method, path, payload] of [
+      ['GET', '/offerings'], ['GET', `/offerings/${id}`], ['GET', '/definitions'],
+      ['GET', `/definitions/${id}`], ['QUERY', '/resolve', { offeringId: id }],
+    ]) {
+      const before = h.accessRuns();
+      assert.equal((await h.request(method, path, payload)).statusCode, 200);
+      assert.equal(h.accessRuns() - before, 1);
+    }
+    h.state().account.role = 'staff';
+    assert.equal((await h.request('GET', '/definitions')).statusCode, 403);
+    assert.equal((await h.request('GET', `/definitions/${id}`)).statusCode, 403);
+  } finally { await h.app.close(); }
+});
 
 test('QUERY previews are staff-scoped reads without CSRF; legacy POST remains protected', async () => {
   const h = await harness();

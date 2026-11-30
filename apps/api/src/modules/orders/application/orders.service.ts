@@ -51,8 +51,8 @@ export class OrdersService {
     if (!('business' in context)) throw new OrdersError('INSTALLATION_UNAVAILABLE');
     return context;
   }
-  async get(proof: Proof, value: unknown): Promise<OrderSnapshot> {
-    const orderId = identifier(value), context = await this.context(proof);
+  async get(proof: Proof, value: unknown, verified?: InstallationContext): Promise<OrderSnapshot> {
+    const orderId = identifier(value), context = verified ?? await this.context(proof);
     const snapshot = await this.store.get(context.businessId, context.branchId, orderId);
     if (!snapshot) throw new OrdersError('ORDER_NOT_FOUND');
     return snapshot;
@@ -70,7 +70,7 @@ export class OrdersService {
     const items = rows.slice(0, limit), last = items.at(-1);
     return { items, nextCursor: rows.length > limit && last ? this.cursors.issue(last, businessId, branchId, limit) : null };
   }
-  async policy(proof: Proof) { return this.store.policy((await this.context(proof)).businessId); }
+  async policy(proof: Proof, verified?: InstallationContext) { return this.store.policy((verified ?? await this.context(proof)).businessId); }
   async updatePolicy(proof: Proof, value: unknown) {
     const input = object(value, ['maxLines', 'maxQuantity', 'expectedRevision']);
     const expected = integer(input.expectedRevision, 0, 2147483646);

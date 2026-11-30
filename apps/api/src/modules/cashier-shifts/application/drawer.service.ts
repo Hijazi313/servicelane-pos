@@ -5,6 +5,8 @@ import { AccessService, type CashierAuthorizedScope, type Proof } from '../../au
 import { DrawerError, openDrawer, recordCashMovement, beginHandover, acceptHandover, cancelHandover, closeDrawer, type DrawerSession } from '../domain/drawer-session.js';
 import { DrawerStore, type DrawerPolicy } from './drawer-store.js';
 
+type CashierReadContext = Awaited<ReturnType<AccessService['cashierReadContext']>>;
+
 function fields(value: unknown, keys: readonly string[]): Map<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new DrawerError('INVALID_INPUT');
   const entries = Object.entries(value);
@@ -85,8 +87,8 @@ export class DrawerService {
       const drawer = { id: randomUUID(), label }; await this.store.insertDrawer(scope.installation, drawer, scope.transaction); return drawer;
     });
   }
-  async listDrawers(proof: Proof): Promise<{ id: string; label: string }[]> {
-    const context = await this.access.cashierReadContext(proof);
+  async listDrawers(proof: Proof, verified?: CashierReadContext): Promise<{ id: string; label: string }[]> {
+    const context = verified ?? await this.access.cashierReadContext(proof);
     const drawers = await this.store.drawers(context.installation);
     if (drawers.length > 100) throw new DrawerError('DRAWER_CAPACITY');
     return drawers;
@@ -106,20 +108,20 @@ export class DrawerService {
       return view(session);
     });
   }
-  async current(proof: Proof): Promise<Record<string, unknown> | null> {
-    const context = await this.access.cashierReadContext(proof); const session = await this.store.current(context.installation, context.actorId);
+  async current(proof: Proof, verified?: CashierReadContext): Promise<Record<string, unknown> | null> {
+    const context = verified ?? await this.access.cashierReadContext(proof); const session = await this.store.current(context.installation, context.actorId);
     return session ? view(session) : null;
   }
-  async get(proof: Proof, sessionIdInput: unknown): Promise<Record<string, unknown>> {
-    const sessionId = id(sessionIdInput); const context = await this.access.cashierReadContext(proof);
+  async get(proof: Proof, sessionIdInput: unknown, verified?: CashierReadContext): Promise<Record<string, unknown>> {
+    const sessionId = id(sessionIdInput); const context = verified ?? await this.access.cashierReadContext(proof);
     const session = await this.store.session(context.installation, sessionId);
     const policy = await this.store.policy(context.installation);
     if (!session || (context.actorRole !== 'administrator' && session.custodianId !== context.actorId
       && !(policy?.replacementClose && policy.replacementIds.includes(context.actorId)))) throw new DrawerError('DRAWER_NOT_FOUND');
     return view(session);
   }
-  async getPolicy(proof: Proof): Promise<Record<string, unknown>> {
-    const context = await this.access.cashierReadContext(proof); return policyView(await this.store.policy(context.installation));
+  async getPolicy(proof: Proof, verified?: CashierReadContext): Promise<Record<string, unknown>> {
+    const context = verified ?? await this.access.cashierReadContext(proof); return policyView(await this.store.policy(context.installation));
   }
   async replacePolicy(proof: Proof, input: unknown): Promise<Record<string, unknown>> {
     const f = fields(input, ['selfClose', 'replacementClose', 'replacementStaffIds', 'expectedRevision', 'note']);

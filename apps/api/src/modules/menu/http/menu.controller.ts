@@ -12,7 +12,6 @@ import {
   RequestMapping,
   RequestMethod,
   UseFilters,
-  ServiceUnavailableException,
 } from "@nestjs/common";
 import { HttpContract } from "../../../infrastructure/http/http-contract.decorator.js";
 import { DtoValidationPipe } from "../../../infrastructure/http/dto-validation.pipe.js";
@@ -22,6 +21,7 @@ import { AccessService } from "../../authentication/public.js";
 import {
   AccessEntry,
   proof,
+  staffReadContext,
   type AccessRequest,
 } from "../../authentication/http/public.js";
 import { MenuListExceptionFilter } from "./menu-list-exception.filter.js";
@@ -48,13 +48,8 @@ export class MenuController {
       throw error;
     }
   }
-  private async context(request: AccessRequest) {
-    const context = await this.access.me(proof(request), true);
-    if (!("business" in context)) throw new ServiceUnavailableException();
-    return context;
-  }
   @Get("offerings")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   @HttpContract()
   @UseFilters(MenuListExceptionFilter)
   async list(
@@ -62,27 +57,27 @@ export class MenuController {
     @Query(new DtoValidationPipe("query"))
     _query: EmptyQueryDto,
   ): Promise<Offering[]> {
-    return this.menu.list(await this.context(request));
+    return this.menu.list(staffReadContext(request));
   }
   @Get("offerings/:id")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   get(@Req() request: AccessRequest, @Param("id") id: string) {
     return this.boundary(async () =>
-      this.menu.get(await this.context(request), id),
+      this.menu.get(staffReadContext(request), id),
     );
   }
   @Get("definitions")
-  @AccessEntry("administrator")
+  @AccessEntry("administrator-read-context")
   definitions(@Req() request: AccessRequest) {
     return this.boundary(async () =>
-      this.menu.list(await this.context(request), true),
+      this.menu.list(staffReadContext(request), true),
     );
   }
   @Get("definitions/:id")
-  @AccessEntry("administrator")
+  @AccessEntry("administrator-read-context")
   definition(@Req() request: AccessRequest, @Param("id") id: string) {
     return this.boundary(async () =>
-      this.menu.get(await this.context(request), id, true),
+      this.menu.get(staffReadContext(request), id, true),
     );
   }
   @Post("offerings")
@@ -132,8 +127,8 @@ export class MenuController {
     );
   }
   @RequestMapping({ method: RequestMethod.QUERY, path: "resolve" })
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   queryResolve(@Req() request: AccessRequest, @Body(new DtoValidationPipe("body")) body: ResolveSelectionDto) {
-    return this.boundary(async () => this.menu.preview(await this.context(request), body));
+    return this.boundary(async () => this.menu.preview(staffReadContext(request), body));
   }
 }

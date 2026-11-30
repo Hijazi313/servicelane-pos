@@ -34,8 +34,8 @@ export class KitchenService {
       return ticketView(await this.store.insert(scope.installation, ticket, scope.transaction));
     });
   }
-  async get(proof: Proof, value: unknown): Promise<TicketView> {
-    const id = identifier(value), scope = await this.context(proof);
+  async get(proof: Proof, value: unknown, verified?: KitchenScope): Promise<TicketView> {
+    const id = identifier(value), scope = verified ?? await this.context(proof);
     const ticket = await this.store.get(scope, id);
     if (!ticket) throw new KitchenError('TICKET_NOT_FOUND');
     return ticketView(ticket);
@@ -53,8 +53,8 @@ export class KitchenService {
       return ticketView(updated);
     });
   }
-  async list(proof: Proof, value: unknown): Promise<{ tickets: TicketSummary[]; nextCursor?: string }> {
-    const request = queueRequest(value), scope = await this.context(proof);
+  async list(proof: Proof, value: unknown, verified?: KitchenScope): Promise<{ tickets: TicketSummary[]; nextCursor?: string }> {
+    const request = queueRequest(value), scope = verified ?? await this.context(proof);
     const continuation = request.cursor === undefined ? undefined : this.cursors.read(request.cursor, scope, request.limit);
     const maximum = await this.store.maximum(scope), fence = continuation?.fence ?? maximum;
     if (BigInt(fence) > BigInt(maximum)) throw new KitchenError('INVALID_KITCHEN_CURSOR');

@@ -25,9 +25,10 @@ async function harness() {
     bootstrap: async () => ({ preloginToken: 'private-prelogin-token', csrfToken: 'csrf-proof' }),
     login: async () => result,
     logout: async () => {},
-    me: async () => ({ account }),
+    me: async proof => { await stub.authorize(proof, false, false); return { account }; },
+    cashierReadContext: async (proof, admin) => { await stub.authorize(proof, admin, false); return { installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 30 }, actorId: account.id, actorRole: account.role }; },
     changePassword: async () => result,
-    list: async () => [account],
+    list: async proof => { await stub.authorize(proof, true, false); return [account]; },
     sessionSettings: async () => ({ idleMinutes: 30 }),
     updateSessionSettings: async (_proof, value) => value,
   };
@@ -75,7 +76,7 @@ test('session settings HTTP route validates enabled and disabled values and requ
 test('existing context response does not expose the new internal session setting', async () => {
   const h = await harness();
   try {
-    h.stub.me = async () => ({ businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 90 });
+    h.stub.cashierReadContext = async () => ({ installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 90 } });
     const response = await h.request({ method: 'GET', url: '/api/v1/context' });
     assert.deepEqual(response.json(), { businessId: 'business-a', branchId: 'branch-a' });
   } finally { await h.app.close(); }

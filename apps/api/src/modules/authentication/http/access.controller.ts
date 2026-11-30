@@ -18,6 +18,7 @@ import {
 import {
   cookie,
   proof,
+  staffReadContext,
   type AccessRequest,
   type AccessReply,
 } from "./access-http.helpers.js";
@@ -32,10 +33,10 @@ import { EmptyQueryDto } from '../../../infrastructure/http/empty-query.dto.js';
 export class AccessController {
   constructor(private readonly access: AccessService) {}
   @Get('business/session-settings')
-  @AccessEntry('administrator')
+  @AccessEntry('administrator-read-context')
   @HttpContract()
   sessionSettings(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto) {
-    return this.access.sessionSettings(proof(request));
+    return { idleMinutes: staffReadContext(request).sessionIdleMinutes };
   }
   @Put('business/session-settings')
   @AccessEntry('administrator')
@@ -95,14 +96,14 @@ export class AccessController {
     ]);
   }
   @Get("auth/me")
-  @AccessEntry("staff")
+  @AccessEntry("identity-read")
   me(@Req() request: AccessRequest) {
-    return this.access.me(proof(request));
+    return request.verifiedIdentity;
   }
   @Get("context")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   async context(@Req() request: AccessRequest) {
-    const result = await this.access.me(proof(request), true);
+    const result = staffReadContext(request);
     if ('sessionIdleMinutes' in result) {
       const { sessionIdleMinutes: _sessionIdleMinutes, ...publicContext } = result;
       return publicContext;
@@ -123,7 +124,7 @@ export class AccessController {
     );
   }
   @Get("staff")
-  @AccessEntry("administrator")
+  @AccessEntry("administrator-operation")
   list(@Req() request: AccessRequest) {
     return this.access.list(proof(request));
   }
