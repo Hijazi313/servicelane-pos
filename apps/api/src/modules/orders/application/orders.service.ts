@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { InstallationContext } from '../../business/public.js';
 import { randomUUID } from 'node:crypto';
 import { AccessService, type Proof } from '../../authentication/public.js';
 import { MenuOrderResolver } from '../../menu/public.js';
@@ -58,7 +59,11 @@ export class OrdersService {
   }
   async list(proof: Proof, query: { limit: string; cursor?: string }) {
     if (!/^(?:[1-9]|[1-9][0-9]|100)$/.test(query.limit) || (query.cursor !== undefined && typeof query.cursor !== 'string')) throw new OrdersError('INVALID_ORDER_INPUT');
-    const limit = Number(query.limit), context = await this.context(proof);
+    return this.listForContext(await this.context(proof), query);
+  }
+  async listForContext(context: InstallationContext, query: { limit: string; cursor?: string }) {
+    if (!/^(?:[1-9]|[1-9][0-9]|100)$/.test(query.limit) || (query.cursor !== undefined && typeof query.cursor !== 'string')) throw new OrdersError('INVALID_ORDER_INPUT');
+    const limit = Number(query.limit);
     const { businessId, branchId } = context;
     const after = query.cursor === undefined ? undefined : this.cursors.read(query.cursor, businessId, branchId, limit);
     const rows = await this.store.list(businessId, branchId, limit + 1, after);

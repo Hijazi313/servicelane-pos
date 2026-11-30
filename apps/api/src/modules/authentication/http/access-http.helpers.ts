@@ -1,9 +1,11 @@
 import { type Proof } from '../application/access.service.js';
 import { AccessError } from '../application/access-policy.js';
+import type { InstallationContext } from '../../business/public.js';
 
 export interface AccessRequest {
   method: string; protocol: string; ip: string; body?: unknown;
   headers: Record<string, string | string[] | undefined>;
+  staffReadContext?: InstallationContext;
 }
 export interface AccessReply {
   header(name: string, value: string | string[]): AccessReply;
@@ -12,6 +14,10 @@ export interface AccessReply {
 }
 export function header(request: AccessRequest, name: string): string | undefined {
   const value = request.headers[name]; return typeof value === 'string' ? value : undefined;
+}
+export function staffReadContext(request: AccessRequest): InstallationContext {
+  if (!request.staffReadContext) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
+  return request.staffReadContext;
 }
 export function proof(request: AccessRequest): Proof {
   const cookies = header(request, 'cookie') ?? '';

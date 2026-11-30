@@ -19,7 +19,8 @@ export class AccessBoundaryGuard implements CanActivate {
     const origin = header(request, 'origin');
     if (origin !== undefined && origin !== this.config.origin) throw new AccessError('FORBIDDEN', 'Unapproved client origin');
     if (!['GET', 'HEAD'].includes(request.method) && origin !== this.config.origin) throw new AccessError('FORBIDDEN', 'Unapproved client origin');
-    if (policy !== 'public') await this.access.authorize(proof(request), policy === 'administrator', policy === 'restricted');
+    if (policy === 'staff-read-context') request.staffReadContext = (await this.access.cashierReadContext(proof(request))).installation;
+    else if (policy !== 'public') await this.access.authorize(proof(request), policy === 'administrator', policy === 'restricted');
     return true;
   }
 }

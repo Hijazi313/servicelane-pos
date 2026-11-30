@@ -149,6 +149,34 @@ test('order listing validates queries, scopes pages and excludes private snapsho
   } finally { await h.app.close(); }
 });
 
+test('order listing checks current authority once before validation and never lists for denied staff', async () => {
+  const h = await harness();
+  try {
+    let checks = 0, lists = 0, genericChecks = 0;
+    const readContext = h.access.cashierReadContext.bind(h.access);
+    const authorize = h.access.authorize.bind(h.access);
+    h.access.cashierReadContext = async proof => { checks++; return readContext(proof); };
+    h.access.authorize = async (...args) => { genericChecks++; return authorize(...args); };
+    h.store.list = async (business, branch) => {
+      lists++; assert.equal(business, h.installation.businessId); assert.equal(branch, h.installation.branchId); return [];
+    };
+    assert.equal((await h.request('GET', '')).statusCode, 200);
+    assert.equal(checks, 1); assert.equal(genericChecks, 0); assert.equal(lists, 1);
+    h.state().session.revokedAt = new Date();
+    assert.equal((await h.request('GET', '?limit=0')).statusCode, 401);
+    h.state().session.revokedAt = null; h.state().account.status = 'disabled';
+    assert.equal((await h.request('GET', '')).statusCode, 401);
+    h.state().account.status = 'active'; h.state().account.branchIds = [];
+    assert.equal((await h.request('GET', '')).statusCode, 403);
+    h.state().account.branchIds = [h.installation.branchId]; h.state().account.passwordChangeRequired = true;
+    assert.equal((await h.request('GET', '')).statusCode, 403);
+    h.state().account.passwordChangeRequired = false;
+    assert.equal((await h.request('GET', '', undefined, { cookie: '' })).statusCode, 401);
+    assert.equal((await h.request('GET', '', undefined, { origin: 'https://foreign.test' })).statusCode, 403);
+    assert.equal(lists, 1);
+  } finally { await h.app.close(); }
+});
+
 test('order cursors survive independent instances with the same key and reject other keys', async () => {
   const { OrderListCursor } = await import('../dist/orders-check/modules/orders/application/order-list-cursor.js');
   const { readOrderCursorKey } = await import('../dist/orders-check/modules/orders/infrastructure/order-cursor-configuration.js');
