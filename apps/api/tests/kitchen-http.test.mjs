@@ -134,3 +134,19 @@ test('Kitchen known unavailability and access failures use correlated safe probl
     assert.equal(denied.statusCode, 401); assert.match(denied.headers['content-type'], /^application\/problem\+json/); assert.equal(denied.json().meta.requestId, denied.headers['x-request-id']);
   } finally { await h.app.close(); }
 });
+
+test('order status lookup reports scoped state and omits unsent orders', async () => {
+  const h = await harness();
+  try {
+    const order = await h.capture(); const missing = randomUUID();
+    const query = '?orderIds=' + encodeURIComponent(order.id + ',' + missing);
+    assert.deepEqual((await h.request('GET', '/order-status' + query)).json().data, []);
+    const ticket = (await h.request('POST', '', { orderId: order.id })).json().data;
+    await h.request('PUT', '/' + ticket.id + '/state', { state: 'preparing', expectedRevision: 0 });
+    assert.deepEqual((await h.request('GET', '/order-status' + query)).json().data, [{ orderId: order.id, state: 'preparing' }]);
+    assert.deepEqual(await h.kitchen.orderStatuses(order.id, { businessId: randomUUID(), branchId: randomUUID() }), []);
+    assert.equal((await h.request('GET', '/order-status?orderIds=bad')).statusCode, 400);
+    assert.equal((await h.request('GET', '/order-status?orderIds=' + order.id + ',' + order.id)).statusCode, 400);
+    assert.equal((await h.request('GET', '/order-status' + query, undefined, { cookie: '' })).statusCode, 401);
+  } finally { await h.app.close(); }
+});

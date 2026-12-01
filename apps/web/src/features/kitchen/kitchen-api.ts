@@ -28,3 +28,14 @@ export async function dispatchOrder(orderId: string): Promise<Ticket> { return u
 export async function advanceTicket(ticket: TicketSummary): Promise<Ticket> {
   return unwrap(await write(`kitchen/tickets/${encodeURIComponent(ticket.id)}/state`, 'PUT', { state: ticket.state === 'queued' ? 'preparing' : 'ready', expectedRevision: ticket.revision }));
 }
+export type PreparationStatus = 'queued' | 'preparing' | 'ready';
+export async function orderStatuses(orderIds: string[]): Promise<{ orderId: string; state: PreparationStatus }[]> {
+  const response = await request(`kitchen/tickets/order-status?${new URLSearchParams({ orderIds: orderIds.join(',') })}`);
+  if (!record(response) || !Array.isArray(response.data)) throw new Error('Unexpected kitchen statuses');
+  const seen = new Set<string>();
+  return response.data.map((entry: unknown) => {
+    if (!record(entry) || typeof entry.orderId !== 'string' || !orderIds.includes(entry.orderId) || seen.has(entry.orderId) || !(entry.state === 'queued' || entry.state === 'preparing' || entry.state === 'ready')) throw new Error('Unexpected kitchen status');
+    seen.add(entry.orderId);
+    return { orderId: entry.orderId, state: entry.state };
+  });
+}

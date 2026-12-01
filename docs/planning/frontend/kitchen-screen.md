@@ -7,3 +7,9 @@ The cashier retries the same order ID after an uncertain dispatch; the backend r
 Staff task for review: save an order, send it from the confirmation (or leave it unsent), open it in Kitchen, read its choices and instructions, then mark it preparing and ready. Use the existing Cashier and Ant Design drawer patterns. Independent source review found feedback placement and cross-ticket mutation-state issues; these were corrected. A safe mocked browser target was unavailable, so rendered task, hierarchy, desktop/tablet layout, touch dimensions, text size, contrast, keyboard/focus, failure recovery and cashier tap count are all **unverified**. The [UI Definition of Done](../../../.agents/skills/frontend-development/references/ui-definition-of-done.md) and independent browser review remain pending. No physical-device, real API or database validation is claimed.
 
 Focused Kitchen API tests and web typecheck passed on Node 24.18.1, below the supported minimum. No deployment, database access or production action was performed. Incidents: none confirmed.
+
+## Saved-order status — 2026-12-01
+
+Saved-order pages request current Kitchen states for the displayed orders; unsent, queued, preparing and ready are distinct. Unknown or loading status is never shown as unsent. Staff refresh to see later changes; a confirmed sent order cannot be sent again from its details. An uncertain send remains safely retryable using the same order ID. Captured order contents remain immutable; Kitchen state changes independently. Cancellation and editing remain unsupported. Readable increasing order numbers were agreed but remain unimplemented.
+
+The bounded status lookup is additive and uses the current branch scope; no database migration is needed. Six focused Kitchen HTTP checks, three Kitchen client checks, API compilation and web typecheck passed on Node 24.18.1 (below the supported minimum); PostgreSQL lookup and independent browser and device review remain pending.

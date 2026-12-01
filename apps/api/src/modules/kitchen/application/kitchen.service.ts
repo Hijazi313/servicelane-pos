@@ -53,6 +53,13 @@ export class KitchenService {
       return ticketView(updated);
     });
   }
+  async orderStatuses(value: string, scope: KitchenScope) {
+    const ids = value.split(',');
+    if (ids.length < 1 || ids.length > 100) throw new KitchenError('INVALID_KITCHEN_INPUT');
+    const normalized = ids.map(identifier);
+    if (new Set(normalized).size !== normalized.length) throw new KitchenError('INVALID_KITCHEN_INPUT');
+    return this.store.statuses(scope, normalized);
+  }
   async list(proof: Proof, value: unknown, verified?: KitchenScope): Promise<{ tickets: TicketSummary[]; nextCursor?: string }> {
     const request = queueRequest(value), scope = verified ?? await this.context(proof);
     const continuation = request.cursor === undefined ? undefined : this.cursors.read(request.cursor, scope, request.limit);

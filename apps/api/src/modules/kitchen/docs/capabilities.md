@@ -8,6 +8,7 @@ Kitchen dispatch, queue/read and state transitions are implemented. PostgreSQL K
 | --- | --- | --- | --- |
 | Dispatch captured order | [KitchenController](../http/kitchen.controller.ts) `POST /api/v1/kitchen/tickets` | One preparation-only ticket per authorized branch/order | Staff/admin + current session/CSRF; trusted Orders projection in same authorized transaction; no payment prerequisite; retries preserve current state |
 | Queue summaries and ticket read | [KitchenController](../http/kitchen.controller.ts) `GET /api/v1/kitchen/tickets`, `GET /:id` | Finite position-fenced pages and full preparation read | Current business/branch; default 25/max 100 summaries; signed cursors bind scope/limit and expire on API restart; ready retained; no customer/money data; full-ticket response limited to 1 MiB with future timestamp reservation |
+| Order status lookup | `GET /api/v1/kitchen/tickets/order-status` | Read Kitchen states for up to 100 order IDs | Scoped to the signed-in business and branch; omitted IDs have no visible ticket; status is current only at read time. |
 | Preparation state | [KitchenController](../http/kitchen.controller.ts) `PUT /:id/state` | queued→preparing→ready with expected revision | Staff/admin + CSRF; immediate same-target retry supported; delayed/stale conflict; actor stamps internal, no backward/amend/cancel |
 
 Only KitchenModule is exported for composition; no Kitchen application provider or persistence interface is exposed across modules.

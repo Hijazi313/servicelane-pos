@@ -17,6 +17,7 @@ export abstract class KitchenStore {
   abstract forOrder(scope: KitchenScope, orderId: string, transaction: TransactionContext): Promise<TicketRecord | undefined>;
   abstract insert(scope: KitchenScope, ticket: TicketRecord, transaction: TransactionContext): Promise<TicketRecord>;
   abstract advance(scope: KitchenScope, id: string, expectedRevision: number, target: 'preparing' | 'ready', actorId: string, at: string, transaction: TransactionContext): Promise<TicketRecord | undefined>;
+  abstract statuses(scope: KitchenScope, orderIds: string[]): Promise<{ orderId: string; state: TicketState }[]>;
   abstract maximum(scope: KitchenScope): Promise<string>;
   abstract page(scope: KitchenScope, after: string, fence: string, limit: number): Promise<QueueEntry[]>;
 }

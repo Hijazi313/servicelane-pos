@@ -11,7 +11,7 @@ Identity-only source change: signed-in staff can access Menu. Inactivity setting
 
 | Menu offering validation | [Menu public interface](../src/features/menu/public.ts) | Exposes `validateOffering` for Cashier's active-catalogue response validation. Menu owns the validator; consumers use this interface rather than internal files. |
 
-| Cashier order capture | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | Source implements active-menu selection, takeaway capture and paginated saved-order readback. Browser walkthrough, independent UI readiness and user acceptance remain pending; listing PostgreSQL and large-history performance are unverified. [Scope and evidence](../../../docs/planning/frontend/cashier-order-capture.md). |
+| Cashier order capture | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | Source implements active-menu selection, takeaway capture and paginated saved-order readback with separately fetched Kitchen status. Browser walkthrough, independent UI readiness and user acceptance remain pending; listing PostgreSQL and large-history performance are unverified. [Scope and evidence](../../../docs/planning/frontend/cashier-order-capture.md). |
 
 | Shared HTTP client | [Client](../src/shared/api/http-client.ts) | Same-origin JSON requests and fresh CSRF proof for writes; HTTP failures expose status. Feature operations validate responses and decide recovery. Requests are not automatically retried. |
 

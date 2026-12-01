@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, gt, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, lte, sql } from 'drizzle-orm';
 import { DatabaseService } from '../../../infrastructure/database/database.service.js';
 import { transactionDatabase, type TransactionContext } from '../../../infrastructure/database/transaction.js';
 import { KitchenStore, type KitchenScope, type TicketRecord } from '../application/kitchen-store.js';
@@ -40,6 +40,10 @@ export class PostgresKitchenStore extends KitchenStore {
       ...(target === 'preparing' ? { preparingAt: at, preparingBy: actorId } : { readyAt: at, readyBy: actorId }) })
       .where(and(scoped(scope), eq(kitchenTickets.id, id), eq(kitchenTickets.revision, expectedRevision), eq(kitchenTickets.state, target === 'preparing' ? 'queued' : 'preparing'))).returning();
     return row ? record(row) : undefined;
+  }
+  async statuses(scope: KitchenScope, orderIds: string[]) {
+    return this.database.db.select({ orderId: kitchenTickets.orderId, state: kitchenTickets.state }).from(kitchenTickets)
+      .where(and(scoped(scope), inArray(kitchenTickets.orderId, orderIds)));
   }
   async maximum(scope: KitchenScope) {
     const [row] = await this.database.db.select({ position: kitchenTickets.position }).from(kitchenTickets).where(scoped(scope)).orderBy(desc(kitchenTickets.position)).limit(1);

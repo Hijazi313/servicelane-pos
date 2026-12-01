@@ -24,3 +24,11 @@ test('queue uses opaque cursor and rejects incomplete pages', async () => {
   globalThis.fetch = async () => Response.json({ data: [], meta: { page: {} } });
   await assert.rejects(listTickets(), /Unexpected kitchen queue/);
 });
+
+test('order status lookup validates returned identities and states', async () => {
+  const { orderStatuses } = await import('../src/features/kitchen/kitchen-api.ts');
+  globalThis.fetch = async () => Response.json({ data: [{ orderId: 'order', state: 'preparing' }] });
+  assert.deepEqual(await orderStatuses(['order', 'unsent']), [{ orderId: 'order', state: 'preparing' }]);
+  globalThis.fetch = async () => Response.json({ data: [{ orderId: 'other', state: 'ready' }] });
+  await assert.rejects(orderStatuses(['order']), /Unexpected kitchen status/);
+});
