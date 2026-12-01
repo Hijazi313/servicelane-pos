@@ -26,4 +26,10 @@ This sequence starts with the prerequisites for a fresh installation and follows
 
 The later order is provisional and must be checked against actual operational dependencies during scoping. Menu maintenance beyond the initial catalogue belongs in its own agreed scope. A complete trading flow, printing, reconnect and operational recovery require separate integration evidence.
 
+### Cashier journey decisions — 2026-12-01
+
+The user confirmed a cash-only development slice with an on-screen payment confirmation, cash tendered and change shown, and cash-in/out with a reason. Open and close the drawer as part of the journey. Define the screen behavior, current contract fit and recovery before implementation; showing change does not by itself decide whether tender and change must be persisted. Existing settlement records exact receipt and does not record either amount.
+
+Refunds need a separate future journey or phase, with their effects across payment history, cash reconciliation and fiscal corrections assessed together. They remain a prerequisite for real operation, not part of this first slice. The user also wants printing and customer invoice delivery via WhatsApp planned as a separate phase; assess any genuinely simple work for the current slice against the agreed scope and dependencies, without assuming printer integration, messaging delivery or a legally valid invoice already exists. Receipt content, fiscal requirements, customer contact handling and delivery mechanism remain to be determined before affected use.
+
 Branch and checkout information is recorded in [active work branches](../TRACKER.md#active-work-branches); verify it before relying on it. This overview does not authorize work or replace feature evidence.
