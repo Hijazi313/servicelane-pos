@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { CURRENCY_PRECISION } from '../../../common/currency-precision.js';
 import { AccessService, type CashierAuthorizedScope, type Proof } from '../../authentication/public.js';
-import { DrawerError, openDrawer, recordCashMovement, beginHandover, acceptHandover, cancelHandover, closeDrawer, type DrawerSession } from '../domain/drawer-session.js';
+import { DrawerError, expectedCash, openDrawer, recordCashMovement, beginHandover, acceptHandover, cancelHandover, closeDrawer, type DrawerSession } from '../domain/drawer-session.js';
 import { DrawerStore, type DrawerPolicy } from './drawer-store.js';
 
 type CashierReadContext = Awaited<ReturnType<AccessService['cashierReadContext']>>;
@@ -110,7 +110,7 @@ export class DrawerService {
   }
   async current(proof: Proof, verified?: CashierReadContext): Promise<Record<string, unknown> | null> {
     const context = verified ?? await this.access.identify(proof); const session = await this.store.current(context.installation, context.actorId);
-    return session ? view(session) : null;
+    return session ? { ...view(session), expectedMinor: expectedCash(session) } : null;
   }
   async get(proof: Proof, sessionIdInput: unknown, verified?: CashierReadContext): Promise<Record<string, unknown>> {
     const sessionId = id(sessionIdInput); const context = verified ?? await this.access.identify(proof);
@@ -118,7 +118,7 @@ export class DrawerService {
     const policy = await this.store.policy(context.installation);
     if (!session || (context.actorRole !== 'administrator' && session.custodianId !== context.actorId
       && !(policy?.replacementClose && policy.replacementIds.includes(context.actorId)))) throw new DrawerError('DRAWER_NOT_FOUND');
-    return view(session);
+    return { ...view(session), expectedMinor: expectedCash(session) };
   }
   async getPolicy(proof: Proof, verified?: CashierReadContext): Promise<Record<string, unknown>> {
     const context = verified ?? await this.access.identify(proof); return policyView(await this.store.policy(context.installation));

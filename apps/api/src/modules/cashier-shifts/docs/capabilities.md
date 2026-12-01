@@ -14,3 +14,5 @@ CS-01/CS-02 isolated backend development scope is user-accepted and closed on 20
 | Atomic cash attribution | [CashierSettlementService](../public.ts) | Admit an actor's cash payment to an open session in the caller's authorized transaction | Billing checks successful retry first; no nested authorization; current custody, currency and handover checks; bounded PostgreSQL contention/rollback evidence on one disposable target |
 
 [Integration guide](features/drawer-sessions/frontend-integration.md) describes client behavior and current limits.
+
+The in-progress cashier journey adds `expectedMinor` to current/known session reads, tied to the returned revision; mutation and historical retry responses retain their prior shape. Focused synthetic HTTP verification passed; browser and real database behavior remain unverified for this change.

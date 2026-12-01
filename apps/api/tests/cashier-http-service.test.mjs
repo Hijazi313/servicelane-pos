@@ -86,6 +86,9 @@ test('actual cashier HTTP and service cover policy, discovery, opening, movement
     const movement = { direction: 'out', amountMinor: '100', reason: 'Safe drop', expectedRevision: 0, retryKey: id(12) };
     const recorded = (await call('POST', `cash-drawer-sessions/${session.id}/movements`, movement)).json().data;
     assert.deepEqual((await call('POST', `cash-drawer-sessions/${session.id}/movements`, movement)).json().data, recorded);
+    const current = (await call('GET', 'cash-drawer-sessions/current')).json().data;
+    assert.equal(current.expectedMinor, '900'); assert.equal(current.revision, 1);
+    assert.equal((await call('GET', `cash-drawer-sessions/${session.id}`)).json().data.expectedMinor, '900');
     const closing = { countedMinor: '800', varianceReason: 'Count difference', expectedRevision: 1, retryKey: id(13) };
     const closed = (await call('POST', `cash-drawer-sessions/${session.id}/close`, closing)).json().data;
     assert.equal(closed.closed.expectedMinor, '900'); assert.equal(closed.closed.varianceMinor, '-100');
