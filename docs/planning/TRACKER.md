@@ -31,7 +31,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
-| Cashier shift and settlement | `codex/cashier-journey-planning`, repository checkout | Primary agent | Based on local `main`; draft publication authorized, pending remote verification | [Active journey](frontend/cashier-settlement.md) |
+| Cashier shift and settlement | `codex/cashier-journey-planning`, repository checkout | Primary agent | Based on `main`; published as [draft PR #45](https://github.com/Hijazi313/servicelane-pos/pull/45) | [Active journey](frontend/cashier-settlement.md) |
 
 ## Historical records
 
