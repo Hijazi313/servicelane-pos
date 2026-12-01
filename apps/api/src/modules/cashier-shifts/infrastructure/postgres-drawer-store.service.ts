@@ -27,6 +27,12 @@ export class PostgresDrawerStore extends DrawerStore {
       eq(cashDrawers.businessId, scope.businessId), eq(cashDrawers.branchId, scope.branchId), eq(cashDrawers.label, label)));
     return row;
   }
+  async renameDrawer(scope: DrawerScope, id: string, expectedLabel: string, label: string, transaction: TransactionContext) {
+    const rows = await transactionDatabase(transaction).update(cashDrawers).set({ label }).where(and(
+      eq(cashDrawers.businessId, scope.businessId), eq(cashDrawers.branchId, scope.branchId),
+      eq(cashDrawers.id, id), eq(cashDrawers.label, expectedLabel))).returning({ id: cashDrawers.id });
+    return rows.length === 1;
+  }
   async session(scope: DrawerScope, id: string, transaction?: TransactionContext) {
     const [row] = await (transaction ? transactionDatabase(transaction) : this.database.db).select().from(cashDrawerSessions).where(and(
       eq(cashDrawerSessions.businessId, scope.businessId), eq(cashDrawerSessions.branchId, scope.branchId), eq(cashDrawerSessions.id, id)));

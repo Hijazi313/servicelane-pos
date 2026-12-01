@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { CURRENCY_PRECISION } from '../../../common/currency-precision.js';
 import { AccessService, type CashierAuthorizedScope, type Proof } from '../../authentication/public.js';
-import { DrawerError, openDrawer, recordCashMovement, beginHandover, acceptHandover, cancelHandover, closeDrawer, type DrawerSession } from '../domain/drawer-session.js';
+import { DrawerError, expectedCash, openDrawer, recordCashMovement, beginHandover, acceptHandover, cancelHandover, closeDrawer, type DrawerSession } from '../domain/drawer-session.js';
 import { DrawerStore, type DrawerPolicy } from './drawer-store.js';
 
 type CashierReadContext = Awaited<ReturnType<AccessService['cashierReadContext']>>;
@@ -87,6 +87,19 @@ export class DrawerService {
       const drawer = { id: randomUUID(), label }; await this.store.insertDrawer(scope.installation, drawer, scope.transaction); return drawer;
     });
   }
+  async renameDrawer(proof: Proof, drawerIdInput: unknown, input: unknown): Promise<Record<string, unknown>> {
+    const drawerId = id(drawerIdInput); const f = fields(input, ['label', 'expectedLabel', 'retryKey']);
+    const label = text(f.get('label'), 120); const expectedLabel = text(f.get('expectedLabel'), 120); const retryKey = id(f.get('retryKey'));
+    return this.mutate(proof, 'rename-drawer', retryKey, { drawerId, label, expectedLabel }, async scope => {
+      const current = await this.store.drawer(scope.installation, drawerId, scope.transaction);
+      if (!current) throw new DrawerError('DRAWER_NOT_FOUND');
+      if (current.label !== expectedLabel) throw new DrawerError('STALE_DRAWER');
+      const duplicate = await this.store.drawerByLabel(scope.installation, label, scope.transaction);
+      if (duplicate && duplicate.id !== drawerId) throw new DrawerError('DRAWER_EXISTS');
+      if (!await this.store.renameDrawer(scope.installation, drawerId, expectedLabel, label, scope.transaction)) throw new DrawerError('STALE_DRAWER');
+      return { id: drawerId, label };
+    });
+  }
   async listDrawers(proof: Proof, verified?: CashierReadContext): Promise<{ id: string; label: string }[]> {
     const context = verified ?? await this.access.identify(proof);
     const drawers = await this.store.drawers(context.installation);
@@ -110,7 +123,7 @@ export class DrawerService {
   }
   async current(proof: Proof, verified?: CashierReadContext): Promise<Record<string, unknown> | null> {
     const context = verified ?? await this.access.identify(proof); const session = await this.store.current(context.installation, context.actorId);
-    return session ? view(session) : null;
+    return session ? { ...view(session), expectedMinor: expectedCash(session) } : null;
   }
   async get(proof: Proof, sessionIdInput: unknown, verified?: CashierReadContext): Promise<Record<string, unknown>> {
     const sessionId = id(sessionIdInput); const context = verified ?? await this.access.identify(proof);
@@ -118,7 +131,7 @@ export class DrawerService {
     const policy = await this.store.policy(context.installation);
     if (!session || (context.actorRole !== 'administrator' && session.custodianId !== context.actorId
       && !(policy?.replacementClose && policy.replacementIds.includes(context.actorId)))) throw new DrawerError('DRAWER_NOT_FOUND');
-    return view(session);
+    return { ...view(session), expectedMinor: expectedCash(session) };
   }
   async getPolicy(proof: Proof, verified?: CashierReadContext): Promise<Record<string, unknown>> {
     const context = verified ?? await this.access.identify(proof); return policyView(await this.store.policy(context.installation));

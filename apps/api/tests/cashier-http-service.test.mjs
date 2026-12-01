@@ -34,6 +34,11 @@ async function harness() {
     async drawer(_scope, key) { return state.drawers.find(drawer => drawer.id === key); },
     async drawerByLabel(_scope, label) { return state.drawers.find(drawer => drawer.label === label); },
     async insertDrawer(_scope, drawer) { state.drawers.push(drawer); },
+    async renameDrawer(_scope, key, expected, label) {
+      const row = state.drawers.find(drawer => drawer.id === key && drawer.label === expected);
+      if (!row) return false;
+      row.label = label; return true;
+    },
     async session(_scope, key) { return state.sessions.find(session => session.id === key); },
     async current(_scope, actor) { return state.sessions.find(session => !session.closed && session.custodianId === actor); },
     async openForDrawer(_scope, key) { return state.sessions.find(session => !session.closed && session.drawerId === key); },
@@ -86,6 +91,9 @@ test('actual cashier HTTP and service cover policy, discovery, opening, movement
     const movement = { direction: 'out', amountMinor: '100', reason: 'Safe drop', expectedRevision: 0, retryKey: id(12) };
     const recorded = (await call('POST', `cash-drawer-sessions/${session.id}/movements`, movement)).json().data;
     assert.deepEqual((await call('POST', `cash-drawer-sessions/${session.id}/movements`, movement)).json().data, recorded);
+    const current = (await call('GET', 'cash-drawer-sessions/current')).json().data;
+    assert.equal(current.expectedMinor, '900'); assert.equal(current.revision, 1);
+    assert.equal((await call('GET', `cash-drawer-sessions/${session.id}`)).json().data.expectedMinor, '900');
     const closing = { countedMinor: '800', varianceReason: 'Count difference', expectedRevision: 1, retryKey: id(13) };
     const closed = (await call('POST', `cash-drawer-sessions/${session.id}/close`, closing)).json().data;
     assert.equal(closed.closed.expectedMinor, '900'); assert.equal(closed.closed.varianceMinor, '-100');
@@ -96,5 +104,28 @@ test('actual cashier HTTP and service cover policy, discovery, opening, movement
     assert.equal(h.state().sessions.length, 1);
     assert.equal(h.state().events.filter(event => event.kind === 'movement').length, 1);
     assert.equal(h.state().events.filter(event => event.kind === 'close').length, 1);
+  } finally { await h.app.close(); }
+});
+
+
+test('drawer rename checks the observed name and replays the original request', async () => {
+  const h = await harness();
+  try {
+    const created = await h.request('POST', 'cash-drawers', { label: 'Front', retryKey: id(30) });
+    const drawer = created.json().data;
+    const path = `cash-drawers/${drawer.id}`;
+    const body = { expectedLabel: 'Front', label: 'Counter', retryKey: id(31) };
+    const saved = await h.request('PUT', path, body);
+    assert.equal(saved.statusCode, 200, saved.body);
+    assert.deepEqual(saved.json().data, { id: drawer.id, label: 'Counter' });
+    const replay = await h.request('PUT', path, body);
+    assert.deepEqual(replay.json().data, saved.json().data);
+    const conflict = await h.request('PUT', path, { ...body, label: 'Other' });
+    assert.equal(conflict.json().code, 'RETRY_CONFLICT');
+    const stale = await h.request('PUT', path, { ...body, retryKey: id(32), label: 'Other' });
+    assert.equal(stale.json().code, 'STALE_DRAWER');
+    const malformed = await h.request('PUT', path, { ...body, retryKey: id(33), unexpected: true });
+    assert.equal(malformed.statusCode, 400);
+    assert.deepEqual((await h.request('GET', 'cash-drawers')).json().data, [{ id: drawer.id, label: 'Counter' }]);
   } finally { await h.app.close(); }
 });

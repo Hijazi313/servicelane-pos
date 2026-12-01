@@ -17,6 +17,7 @@ export abstract class DrawerStore {
   abstract drawer(scope: DrawerScope, id: string, transaction: TransactionContext): Promise<Drawer | undefined>;
   abstract drawerByLabel(scope: DrawerScope, label: string, transaction: TransactionContext): Promise<Drawer | undefined>;
   abstract insertDrawer(scope: DrawerScope, drawer: Drawer, transaction: TransactionContext): Promise<void>;
+  abstract renameDrawer(scope: DrawerScope, id: string, expectedLabel: string, label: string, transaction: TransactionContext): Promise<boolean>;
   abstract session(scope: DrawerScope, id: string, transaction?: TransactionContext): Promise<DrawerSession | undefined>;
   abstract current(scope: DrawerScope, actorId: string, transaction?: TransactionContext): Promise<DrawerSession | undefined>;
   abstract openForDrawer(scope: DrawerScope, drawerId: string, transaction: TransactionContext): Promise<DrawerSession | undefined>;

@@ -5,7 +5,7 @@ import { DtoValidationPipe } from '../../../infrastructure/http/dto-validation.p
 import { EmptyQueryDto } from '../../../infrastructure/http/empty-query.dto.js';
 import { DrawerService } from '../application/drawer.service.js';
 import { BeginHandoverDto, CountDto, CreateDrawerDto, DrawerParamsDto, DrawerPolicyDto, HandoverParamsDto,
-  MovementDto, OpenDrawerDto, RevisionRetryDto, SessionParamsDto } from './drawer-input.dto.js';
+  MovementDto, OpenDrawerDto, RenameDrawerDto, RevisionRetryDto, SessionParamsDto } from './drawer-input.dto.js';
 import { DrawerExceptionFilter } from './drawer-exception.filter.js';
 
 @Controller('api/v1')
@@ -22,6 +22,11 @@ export class DrawerController {
   @Get('cash-drawers') @AccessEntry('staff-read-context') @HttpContract()
   list(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto) {
     return this.drawers.listDrawers(proof(request), cashierReadContext(request));
+  }
+  @Put('cash-drawers/:drawerId') @AccessEntry('staff') @HttpContract()
+  rename(@Req() request: AccessRequest, @Param(new DtoValidationPipe('path')) params: DrawerParamsDto,
+    @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto, @Body(new DtoValidationPipe()) body: RenameDrawerDto) {
+    return this.drawers.renameDrawer(proof(request), params.drawerId, body);
   }
   @Post('cash-drawers/:drawerId/sessions') @AccessEntry('staff') @HttpContract()
   async open(@Req() request: AccessRequest, @Param(new DtoValidationPipe('path')) params: DrawerParamsDto,

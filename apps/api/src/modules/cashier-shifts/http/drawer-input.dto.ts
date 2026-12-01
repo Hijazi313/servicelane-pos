@@ -10,6 +10,7 @@ export class HandoverParamsDto extends SessionParamsDto { @IsString() @Matches(U
 export class RetryDto { @IsString() @Matches(UUID) declare retryKey: string; }
 export class RevisionRetryDto extends RetryDto { @IsInt() @Min(0) @Max(2_147_483_647) declare expectedRevision: number; }
 export class CreateDrawerDto extends RetryDto { @IsString() @MaxLength(240) declare label: string; }
+export class RenameDrawerDto extends CreateDrawerDto { @IsString() @MaxLength(240) declare expectedLabel: string; }
 export class OpenDrawerDto extends RetryDto { @IsString() @Matches(MONEY) declare openingMinor: string; }
 export class MovementDto extends RevisionRetryDto {
   @IsIn(['in', 'out']) declare direction: 'in' | 'out';

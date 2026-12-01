@@ -51,7 +51,8 @@ export function HomeScreen() {
     <Typography.Paragraph type="secondary">Choose a task to continue.</Typography.Paragraph>
     <Button type="primary" onClick={() => void navigate({ to: '/cashier' })}>Cashier</Button>{' '}
     <Button type="primary" onClick={() => void navigate({ to: '/kitchen' })}>Kitchen</Button>{' '}
-    <Button type="primary" onClick={() => void navigate({ to: '/menu' })}>Manage menu</Button>{' '}
+    <Button type="primary" onClick={() => void navigate({ to: '/menu' })}>Manage menu</Button>{' ' }
+    <Button onClick={() => void navigate({ to: '/settings' })}>Settings</Button>{' '}
     <Button onClick={() => void signOut()} loading={pending}>Sign out</Button>
   </AccessLayout>;
 }

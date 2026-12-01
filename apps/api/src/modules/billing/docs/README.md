@@ -22,6 +22,8 @@ The [specification](features/settlement/spec.md) defines phase P0 and observable
 
 No phase is activated by this table. Operational corrections/refunds, fiscal output, collection/completion and complete trading-flow/recovery acceptance remain release prerequisites needing their own scope, not automatic BP-02 work.
 
+The [later cashier journey direction](features/settlement/decisions.md#subsequent-cashier-journey-direction--2026-12-01) records the proposed cash frontend and separate refund and receipt/WhatsApp journeys. Revisit refunds and fiscal output when planning live billing; see the [frontend roadmap](../../../../../../docs/planning/frontend/TRACKER.md#cashier-journey-decisions--2026-12-01) for sequencing and open dependencies.
+
 Settings/defaults, up to eight taxes/eight fixed-or-percentage per-order charges, explicit optional selection, seven HTTP contracts and limits are defined in the [specification](features/settlement/spec.md#bp-00-settings-and-defaults--2026-10-26). Administrator policy configuration and narrow Business display edits are authorized source additions; activation remains excluded.
 
 ## P1 for this increment

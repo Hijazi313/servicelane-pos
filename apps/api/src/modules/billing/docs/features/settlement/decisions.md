@@ -15,6 +15,12 @@ BP-00 also finishes concrete application/HTTP/schema contracts after these choic
 
 Current-source references: [Orders merchandise-only boundary](../../../../orders/docs/features/capture/spec.md#product-decisions-approved-for-planning--2026-10-20), [Kitchen boundaries](../../../../kitchen/docs/capabilities.md), [Business configuration](../../../../business/docs/capabilities.md), [transactional authorization](../../../../authentication/docs/capabilities.md). No external legal/payment recommendation is asserted as verified; obtain current official evidence when determining applicability rather than copying vendor behavior.
 
+## Subsequent cashier journey direction — 2026-12-01
+
+The user confirmed showing cash tendered and change, cash-in/out, and cash-only payment with an on-screen confirmation for the proposed first frontend journey. BP-D01 remains the description of the accepted backend contract: it records exact receipt and has no tender/change fields. Whether those values need persistence and any contract change remain to be designed; approval of the journey is not a claim that the existing API supports those fields.
+
+The user directed that refunds be planned as a separate future journey or phase because of their cross-module effects. Scope original-payment linkage, repayment, drawer reconciliation, authorization, duplicate/over-refund protection and fiscal corrections together; do not overwrite the original payment. Refunds remain a real-operation prerequisite. Printing and customer invoice delivery through WhatsApp also need a separate planned phase; receipt legality, delivery mechanism, customer data and failure handling remain unresolved. See the [frontend roadmap](../../../../../../../../docs/planning/frontend/TRACKER.md#cashier-journey-decisions--2026-12-01). No implementation or operational fiscal policy is established by this record.
+
 ## Approval boundary — 2026-10-25
 
 Historical checkpoint; BP-D09 records the subsequent sample-development approval and revised scope.

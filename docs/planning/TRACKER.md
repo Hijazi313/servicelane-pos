@@ -7,6 +7,7 @@ Last reconciled for cashier and Kitchen closeout: 2026-12-01 against the linked 
 - **Kitchen screen (2026-12-01):** [closed under the user-reported development walkthrough](frontend/kitchen-screen.md#user-acceptance-and-closeout--2026-12-01); independent UI and recovery checks deferred; [PR #43](https://github.com/Hijazi313/servicelane-pos/pull/43) merged.
 
 - **Cashier frontend (2026-12-01):** [order capture](frontend/cashier-order-capture.md#user-directed-journey-closeout--2026-12-01) is closed under the reported journey walkthrough; independent UI and recovery checks are deferred. PostgreSQL pagination and large-history performance remain unverified.
+- **Cashier journey (2026-12-01):** [cash shifts and cash settlement](frontend/cashier-settlement.md) are active for the user-authorized development slice. Separate refund and receipt/WhatsApp journeys remain release considerations.
 - **Identity and API performance (2026-12-01):** the user accepted the observed development speed and directed integration. [PR #41](https://github.com/Hijazi313/servicelane-pos/pull/41) merged to `main`; [identity/session behavior and verification limits](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification) remain relevant to subsequent work.
 - **Frontend (2026-11-21):** initial Menu is accepted and closed under the [recorded walkthrough scope](frontend/initial-menu-setup.md#acceptance-and-closeout--2026-11-21); source was merged through [PR #29](https://github.com/Hijazi313/servicelane-pos/pull/29). [Performance](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) and broader access acceptance remain open.
 - **Menu drawer follow-up (2026-11-21):** [PR #36](https://github.com/Hijazi313/servicelane-pos/pull/36) improves drawer actions and responsive field layout. The user reports it works well at desktop and tablet widths and that the independent UI review is complete. Exact viewports and the evidence for full keyboard and recovery checks were not provided.
@@ -30,7 +31,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
-| None | — | — | — | — |
+| Cashier shift and settlement | `codex/cashier-journey-planning`, repository checkout | Primary agent | Based on `main`; published as [draft PR #45](https://github.com/Hijazi313/servicelane-pos/pull/45) | [Active journey](frontend/cashier-settlement.md) |
 
 ## Historical records
 
