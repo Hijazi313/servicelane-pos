@@ -13,7 +13,7 @@ Identity-only source change: signed-in staff can access Menu. Inactivity setting
 
 | Cashier order capture | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | Source implements active-menu selection, takeaway capture and paginated saved-order readback with separately fetched Kitchen status. User-directed journey walkthrough accepted; independent UI and recovery checks deferred; listing PostgreSQL and large-history performance are unverified. [Scope and evidence](../../../docs/planning/frontend/cashier-order-capture.md). |
 
-| Cashier shift and settlement | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | In-progress source supports drawer operations and cash payment against existing backend contracts. Billing setup and UI/recovery verification remain incomplete; see [journey handoff](../../../docs/planning/frontend/cashier-settlement.md). Not accepted for live use. |
+| Cashier shift and settlement | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | Source merged in PR #45 supports drawer operations and cash payment against existing backend contracts. Configured billing policy editing and UI/recovery verification remain incomplete; see [journey handoff](../../../docs/planning/frontend/cashier-settlement.md). Not accepted for live use. |
 
 | Shared HTTP client | [Client](../src/shared/api/http-client.ts) | Same-origin JSON requests and fresh CSRF proof for writes; HTTP failures expose status. Feature operations validate responses and decide recovery. Requests are not automatically retried. |
 

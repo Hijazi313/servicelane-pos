@@ -20,7 +20,7 @@ This sequence starts with the prerequisites for a fresh installation and follows
 | 2 | Initial menu setup | [Initial Menu setup](initial-menu-setup.md#acceptance-and-closeout--2026-11-21) is accepted and closed under the user-reported walkthrough scope. Broader UI/recovery verification and image upload are deferred; [performance remains open](../../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database). |
 | 3 | Cashier: menu selection and order capture | Implement the [approved first slice](cashier-order-capture.md) using the configured catalogue and [Orders capabilities](../../../apps/api/src/modules/orders/docs/capabilities.md). |
 | 4 | Kitchen preparation | Scope staff access to preparation queues and status changes using the [Kitchen plan](../../../apps/api/src/modules/kitchen/docs/README.md); coordinate the captured order-to-kitchen journey. |
-| 5 | Cashier shifts, billing and payment | [Cashier shift and settlement journey](cashier-settlement.md) is active for the confirmed development slice; receipt and refund journeys remain separate. |
+| 5 | Cashier shifts, billing and payment | [Cashier shift and settlement](cashier-settlement.md#integration-closeout--2026-12-02) development increment merged; policy editing, recovery and UI evidence remain open. Receipt and refund journeys remain separate. |
 | 6 | Inventory | Follow [Inventory discovery](../inventory/discovery.md); frontend behavior depends on agreed stock workflows and available contracts. |
 | 7 | Reports | Identify audiences, reporting needs and available data before defining screens or contracts. |
 
