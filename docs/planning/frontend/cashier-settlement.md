@@ -1,6 +1,6 @@
 # Cashier shifts and cash settlement
 
-Status: **active development**. On 2026-12-01 the user authorized the agreed cashier journey end to end: drawer setup and opening, full cash settlement with tendered and change displayed, cash movements, and close with reconciliation. This is development scope; no real fiscal policy, operational release or deployment is approved. [Earlier decisions and future journeys](TRACKER.md#cashier-journey-decisions--2026-12-01).
+Status: **development increment merged; remaining work open**. On 2026-12-01 the user authorized the agreed cashier journey end to end: drawer setup and opening, full cash settlement with tendered and change displayed, cash movements, and close with reconciliation. This is development scope; no real fiscal policy, operational release or deployment is approved. [Earlier decisions and future journeys](TRACKER.md#cashier-journey-decisions--2026-12-01).
 
 ## Staff task and intended behavior
 
@@ -18,6 +18,9 @@ A cashier selects a configured drawer, counts the opening float, opens a saved o
 [Cashier Shifts integration](../../../apps/api/src/modules/cashier-shifts/docs/features/drawer-sessions/frontend-integration.md) and [Billing contract](../../../apps/api/src/modules/billing/docs/features/settlement/spec.md#cs-01-settlement-admission-migration) own actual route and retry behavior. No refunds, card payments, printing, WhatsApp, fiscal invoice, offline sales or live-use claim is included. Fiscal policy, receipt and correction requirements remain release prerequisites. Existing role admission is identity-only except for retained drawer custody rules; server authorization is authoritative.
 
 ## Current handoff
+
+The user requested merge and closeout on 2026-12-02. [PR #45](https://github.com/Hijazi313/servicelane-pos/pull/45) was squash-merged to `main` as `6239c0867c428148edc94e4b4a9b271242565f05`; the previously active branch is superseded. This closes the integration checkpoint, not the unmet acceptance criteria or operational release. The exact PR head passed HTTP boundaries, documentation links and PR title CI. The following limitations and dated evidence remain current; no independent rendered UI pass or complete browser payment journey is claimed.
+
 
 The source now includes drawer and payment controls and an additive expected-cash field on current/known session reads; mutation and saved retry response shapes remain unchanged. Expected cash is tied to the returned revision and must be refreshed on conflict. Basic initial billing setup supports merchandise taxes and fixed or percentage per-order charges; editing configured policies and taxes on charges are not implemented. This limitation prevents claiming the full settings journey complete for restaurants needing those rules. The client shows tender/change without recording them. An uncertain action retains its original request while the screen remains mounted; leaving or refreshing can lose that information. The UI warns before leaving, but durable browser recovery is not established.
 
@@ -86,3 +89,7 @@ On the current working tree, web typecheck and three settlement API tests passed
 Following the user's clarification, an open drawer now offers separate Record cash movement and Close shift actions. Closing displays the counted cash and difference fields without requiring a movement; movement fields appear only when selected. Existing retry identity, revision and confirmation handling remain in place. Unsubmitted entries remain in memory until saved or page reload; the screen asks staff to recheck them.
 
 At the existing development screen's default in-app viewport, opening Close shift showed only reconciliation fields; focus moved to the count and returned to Close shift after Back. No values were entered and no financial action was submitted. Web typecheck and diff whitespace check passed on unsupported Node 24.18.1/pnpm 9.15.0. Independent rendered UI, tablet, keyboard completion, movement and failure/retry verification remain pending. Incident: none confirmed for this change.
+
+### Integration closeout — 2026-12-02
+
+The user directed integration and documentation closeout. PR #45 merged the current development increment after exact-head CI passed. Remaining work: edit configured billing policies and charge-tax targets, reconcile uncertain outcomes across refresh or departure, complete synthetic payment and drawer recovery journeys, and perform independent rendered UI and tablet/device review. The drawer rename comparison is not a monotonic revision; PostgreSQL concurrency is unverified. Financial corrections, fiscal and receipt requirements and operational recovery remain release prerequisites. The user did not authorize database writes, deployment, refunds, printing or WhatsApp delivery. Incidents [INC-20261201-03](../../quality/agent-incidents.md#inc-20261201-03--billing-configuration-placed-in-checkout) and [INC-20261202-01](../../quality/agent-incidents.md#inc-20261202-01--payment-settings-controls-lacked-spacing) remain subject to user review; integration does not close them.
