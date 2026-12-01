@@ -16,3 +16,5 @@ Identity-only source change: signed-in staff can access Menu. Inactivity setting
 | Shared HTTP client | [Client](../src/shared/api/http-client.ts) | Same-origin JSON requests and fresh CSRF proof for writes; HTTP failures expose status. Feature operations validate responses and decide recovery. Requests are not automatically retried. |
 
 | Server data | [Query client](../src/app/query-client.ts), [Menu workflow](../src/features/menu/use-menu.ts) | Menu reads and saves use TanStack Query. Queries and mutations do not retry automatically or depend on browser online status; session transitions clear the cache. Menu refreshes after save and does not treat a failed readback as a failed write. Browser recovery verification remains pending. |
+
+| Kitchen preparation | [Kitchen screen](../src/features/kitchen/kitchen-screen.tsx) | Source supports saved-order dispatch, queue, detail and forward preparation states. Browser readiness and acceptance remain pending; [scope and evidence](../../../docs/planning/frontend/kitchen-screen.md). |

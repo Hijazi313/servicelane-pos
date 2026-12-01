@@ -4,6 +4,8 @@ Last reconciled: 2026-11-01 against the linked records in this checkout. Other c
 
 ## Current priorities and integration
 
+- **Kitchen screen (2026-12-01):** [source implementation](frontend/kitchen-screen.md) is active; independent browser review and user acceptance remain pending.
+
 - **Cashier frontend (2026-11-21):** [order capture and saved-order browsing](frontend/cashier-order-capture.md) are implemented in source and under redesign review. User acceptance and independent UI readiness remain pending; PostgreSQL pagination and large-history performance remain unverified.
 - **Identity and API performance (2026-12-01):** the user accepted the observed development speed and directed integration. [PR #41](https://github.com/Hijazi313/servicelane-pos/pull/41) merged to `main`; [identity/session behavior and verification limits](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification) remain relevant to subsequent work.
 - **Frontend (2026-11-21):** initial Menu is accepted and closed under the [recorded walkthrough scope](frontend/initial-menu-setup.md#acceptance-and-closeout--2026-11-21); source was merged through [PR #29](https://github.com/Hijazi313/servicelane-pos/pull/29). [Performance](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) and broader access acceptance remain open.
@@ -28,6 +30,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
+| Kitchen screen | `codex/kitchen-screen`; primary checkout | Primary agent | Based on `main`; local only | [Kitchen screen](frontend/kitchen-screen.md) |
 | Cashier order capture | Source on `main`; no active checkout assignment | Unassigned | Review and user acceptance remain pending | [Cashier capture](frontend/cashier-order-capture.md) |
 
 ## Historical records

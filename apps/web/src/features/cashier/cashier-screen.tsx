@@ -1,4 +1,6 @@
 import { useBlocker } from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { dispatchOrder } from '../kitchen/public';
 import { Alert, Button, Card, Collapse, Drawer, Input, Modal, Space, Spin, Typography, theme } from 'antd';
 import type { OrderSnapshot } from './orders-api';
 import { money, offeringPrice } from './cashier-money';
@@ -7,6 +9,8 @@ import { useCashier } from './use-cashier';
 
 export function CashierScreen({ onBack }: { onBack: () => void }) {
   const { token } = theme.useToken();
+  const queryClient = useQueryClient();
+  const dispatch = useMutation({ mutationFn: dispatchOrder, onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['kitchen'] }); } });
   const { menu, policy, offering, setOffering, lines, name, setName, phone, setPhone, instructions, setInstructions,
     pendingRequest, message, priceChanged, repricing, saved, setSaved, historyOpen, setHistoryOpen, previous, history,
     detailId, setDetailId, detail, mutation, locked, total, itemCount, updateLine, addLine, removeLine,
@@ -41,7 +45,7 @@ export function CashierScreen({ onBack }: { onBack: () => void }) {
     <Space><Button disabled={!previous.length} onClick={previousPage}>Previous</Button><Button disabled={!history.data?.nextCursor} onClick={nextPage}>Next</Button><Button onClick={refreshHistory}>Refresh list</Button></Space>
   </Space></Drawer>
   <Modal rootClassName="cashier-history" title="Saved order" open={!!detailId} onCancel={() => setDetailId(undefined)} footer={<Button onClick={() => setDetailId(undefined)}>Close</Button>}>
-    {detail.isLoading ? <Spin/> : detail.isError ? <Alert type="error" message="Could not load this order." action={<Button onClick={() => void detail.refetch()}>Try again</Button>}/> : detail.data && <OrderDetails order={detail.data}/>}
+    {detail.isLoading ? <Spin/> : detail.isError ? <Alert type="error" message="Could not load this order." action={<Button onClick={() => void detail.refetch()}>Try again</Button>}/> : detail.data && <><OrderDetails order={detail.data}/><Space direction="vertical" style={{ marginTop: 16 }}>{dispatch.isSuccess && dispatch.variables === detail.data.id && <Alert type="success" message="Sent to kitchen" description={`Current kitchen state: ${dispatch.data.state}.`}/>} {dispatch.isError && dispatch.variables === detail.data.id && <Alert type="warning" message="The send outcome is unknown or was rejected. Retry sending this same order; it will not create a duplicate ticket."/>}<Button type="primary" loading={dispatch.isPending} onClick={() => dispatch.mutate(detail.data.id)}>Send to kitchen</Button></Space></>}
   </Modal></div>;
 }
 function OrderDetails({ order }: { order: OrderSnapshot }) { return <div><p>Order {order.id} · {new Date(order.createdAt).toLocaleString()}</p><p>Captured takeaway · Merchandise total {money(order.totalMinor, order.currencyCode, order.scale)}</p>{order.customer?.name && <p>Name: {order.customer.name}</p>}{order.customer?.phone && <p>Phone: {order.customer.phone}</p>}{order.instructions && <p>Instructions: {order.instructions}</p>}{order.lines.map((line, i) => <Card key={i} size="small" title={`${line.quantity} × ${line.unit.name}`}><p>{[...line.unit.components.map(c => `${c.itemName} ${c.variantName} × ${c.quantity}`), ...line.unit.addOns.map(a => a.name), ...line.unit.choices.map(c => c.name)].join(', ')}</p>{line.instructions && <p>Instructions: {line.instructions}</p>}<p>{money(line.lineMinor, order.currencyCode, order.scale)}</p></Card>)}</div>; }
