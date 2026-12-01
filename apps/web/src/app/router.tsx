@@ -11,7 +11,7 @@ const passwordRoute = createRoute({ getParentRoute: () => rootRoute, path: '/cha
 
 function MenuRoute() {
   const navigate = useNavigate();
-  return <SessionGate require="administrator"><MenuPage onBack={() => void navigate({ to: '/' })} /></SessionGate>;
+  return <SessionGate require="staff"><MenuPage onBack={() => void navigate({ to: '/' })} /></SessionGate>;
 }
 
 const menuRoute = createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuRoute });
@@ -20,7 +20,6 @@ function CashierRoute() {
   return <SessionGate require="staff"><CashierScreen onBack={() => void navigate({ to: '/' })} /></SessionGate>;
 }
 const cashierRoute = createRoute({ getParentRoute: () => rootRoute, path: '/cashier', component: CashierRoute });
-
 export const router = createRouter({ routeTree: rootRoute.addChildren([homeRoute, menuRoute, cashierRoute, loginRoute, passwordRoute]) });
 
 declare module '@tanstack/react-router' {

@@ -1,5 +1,7 @@
 # Orders capability index
 
+Identity-only source change: capture-policy updates require signed-in identity and CSRF, not administrator role; earlier role descriptions below are historical.
+
 OR-01 source is implemented with focused offline and bounded PostgreSQL integration evidence. Migration 0004 is applied on the authorized testing target; atomicity, scoped isolation, retries and fresh-API-process readback passed. Explicit user acceptance was recorded on 2026-10-21 for the bounded backend development scope; no production/recovery claim. [Evidence and limits](features/capture/phase-tracker.md).
 
 | Capability | Public entry point | Purpose | Important constraints |

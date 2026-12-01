@@ -24,7 +24,7 @@ async function harness() {
   let role = 'administrator';
   const access = { authorize: async (_proof, admin) => {
     if (admin && role !== 'administrator') throw new AccessError('FORBIDDEN', 'Access denied');
-  } };
+  }, cashierReadContext: async () => ({ actorId: id, actorRole: role, installation: { businessId: id, branchId: second } }) };
   const service = {};
   for (const name of ['createDrawer', 'listDrawers', 'open', 'current', 'get', 'move', 'beginHandover', 'acceptHandover', 'cancelHandover', 'close', 'getPolicy', 'replacePolicy']) {
     service[name] = async (...args) => { calls.push([name, ...args]); if (failure) throw failure; return result; };

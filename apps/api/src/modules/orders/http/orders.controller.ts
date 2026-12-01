@@ -13,6 +13,7 @@ import {
 import {
   AccessEntry,
   proof,
+  staffReadContext,
   type AccessRequest,
 } from "../../authentication/http/public.js";
 import { HttpContract } from "../../../infrastructure/http/http-contract.decorator.js";
@@ -41,25 +42,25 @@ export class OrdersController {
     return result;
   }
   @Get()
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   @HttpContract()
   async list(@Req() request: AccessRequest, @Query(new DtoValidationPipe("query")) query: ListOrdersDto) {
-    const page = await this.orders.list(proof(request), query);
+    const page = await this.orders.listForContext(staffReadContext(request), query);
     return new HttpPage(page.items, page.nextCursor);
   }
   @Get("capture-policy")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   policy(@Req() request: AccessRequest) {
-    return this.orders.policy(proof(request));
+    return this.orders.policy(proof(request), staffReadContext(request));
   }
   @Put("capture-policy")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   updatePolicy(@Req() request: AccessRequest, @Body() value: unknown) {
     return this.orders.updatePolicy(proof(request), value);
   }
   @Get(":id")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   get(@Req() request: AccessRequest, @Param("id") id: string) {
-    return this.orders.get(proof(request), id);
+    return this.orders.get(proof(request), id, staffReadContext(request));
   }
 }

@@ -6,9 +6,11 @@ export const businesses = pgTable('businesses', {
   name: varchar('name', { length: 120 }).notNull(),
   currencyCode: varchar('currency_code', { length: 3 }).notNull(),
   timezone: varchar('timezone', { length: 100 }).notNull(),
+  sessionIdleMinutes: integer('session_idle_minutes').default(30),
 }, (table) => [
   check('business_name_nonempty', sql`length(trim(${table.name})) > 0`),
   check('business_currency_format', sql`${table.currencyCode} ~ '^[A-Z]{3}$'`),
+  check('business_session_idle_minutes_range', sql`${table.sessionIdleMinutes} IS NULL OR ${table.sessionIdleMinutes} BETWEEN 1 AND 720`),
 ]);
 
 export const branches = pgTable('branches', {

@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Module, Controller, Get } from '@nestjs/common';
-import { NestFactory, Reflector, APP_GUARD, APP_FILTER } from '@nestjs/core';
+import { NestFactory, Reflector, APP_GUARD, APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import { HealthController } from '../dist/ba02-check/infrastructure/health.controller.js';
 import { DatabaseService } from '../dist/ba02-check/infrastructure/database/database.service.js';
@@ -12,6 +12,8 @@ import { AccessExceptionFilter } from '../dist/ba02-check/modules/authentication
 import { AccessHttpConfiguration, readAccessHttpConfiguration, canonicalSource } from '../dist/ba02-check/modules/authentication/http/configuration.js';
 import { AccessService } from '../dist/ba02-check/modules/authentication/application/access.service.js';
 import { AccessError } from '../dist/ba02-check/modules/authentication/application/access-policy.js';
+import { HttpContractGuard } from '../dist/ba02-check/infrastructure/http/http-contract.guard.js';
+import { HttpResponseInterceptor } from '../dist/ba02-check/infrastructure/http/http-response.interceptor.js';
 
 async function harness() {
   const calls = [];
@@ -23,9 +25,13 @@ async function harness() {
     bootstrap: async () => ({ preloginToken: 'private-prelogin-token', csrfToken: 'csrf-proof' }),
     login: async () => result,
     logout: async () => {},
-    me: async () => ({ account }),
+    me: async proof => { await stub.authorize(proof, false, false); return { account }; },
+    cashierReadContext: async (proof, admin) => { await stub.authorize(proof, admin, false); return { installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 30 }, actorId: account.id, actorRole: account.role }; },
+    identify: async (proof, restricted) => { await stub.authorize(proof, false, restricted ?? false); return { installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 30 }, actorId: account.id, actorRole: account.role, account }; },
     changePassword: async () => result,
-    list: async () => [account],
+    list: async proof => { await stub.authorize(proof, false, false); return [account]; },
+    sessionSettings: async () => ({ idleMinutes: 30 }),
+    updateSessionSettings: async (_proof, value) => value,
   };
   class UndeclaredController { read() { return 'must not execute'; } }
   Controller('undeclared')(UndeclaredController);
@@ -35,7 +41,9 @@ async function harness() {
     { provide: AccessService, useValue: stub },
     { provide: DatabaseService, useValue: database },
     { provide: AccessHttpConfiguration, useValue: new AccessHttpConfiguration('https://pos.test', 'pos.test', ['127.0.0.1']) },
+    { provide: APP_GUARD, useClass: HttpContractGuard },
     { provide: APP_GUARD, useFactory: (reflector, config, access) => new AccessBoundaryGuard(reflector, config, access), inject: [Reflector, AccessHttpConfiguration, AccessService] },
+    { provide: APP_INTERCEPTOR, useClass: HttpResponseInterceptor },
     { provide: APP_FILTER, useClass: AccessExceptionFilter },
   ] })(TestModule);
   const app = await NestFactory.create(TestModule, new FastifyAdapter({ trustProxy: ['127.0.0.1'], bodyLimit: 16384 }), { logger: false, abortOnError: false });
@@ -48,6 +56,23 @@ async function harness() {
   };
   return { app, request, stub, calls, database };
 }
+
+test('inactivity settings routes are no longer exposed', async () => {
+  const h = await harness();
+  try {
+    assert.equal((await h.request({ method: 'GET', url: '/api/v1/business/session-settings' })).statusCode, 404);
+    assert.equal((await h.request({ method: 'PUT', url: '/api/v1/business/session-settings', payload: { idleMinutes: 30 } })).statusCode, 404);
+  } finally { await h.app.close(); }
+});
+
+test('existing context response does not expose the new internal session setting', async () => {
+  const h = await harness();
+  try {
+    h.stub.identify = async () => ({ installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 90 } });
+    const response = await h.request({ method: 'GET', url: '/api/v1/context' });
+    assert.deepEqual(response.json(), { businessId: 'business-a', branchId: 'branch-a' });
+  } finally { await h.app.close(); }
+});
 
 test('real HTTP boundary enforces exact origin, authority and HTTPS before invoking login', async () => {
   const h = await harness();
@@ -98,11 +123,11 @@ test('login/password cookie transport hides session tokens and logout clears hos
   } finally { await h.app.close(); }
 });
 
-test('real guard selects staff/admin restrictions and defaults undeclared routes to denied', async () => {
+test('real guard requires identity and defaults undeclared routes to denied', async () => {
   const h = await harness();
   try {
     for (const url of ['/api/v1/auth/me', '/api/v1/context', '/api/v1/staff']) assert.equal((await h.request({ method: 'GET', url })).statusCode, 200);
-    assert.deepEqual(h.calls.map((args) => args.slice(1)), [[false, false], [false, false], [true, false]]);
+    assert.deepEqual(h.calls.map((args) => args.slice(1)), [[false, false], [false, false], [false, false], [false, false]]);
     const denied = await h.request({ method: 'GET', url: '/undeclared' });
     assert.equal(denied.statusCode, 401);
     assert.ok(!denied.body.includes('must not execute'));

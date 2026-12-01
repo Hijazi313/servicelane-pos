@@ -26,6 +26,8 @@ async function harness() {
       catch (error) { state = before; throw error; }
     },
     async cashierReadContext() { return { actorId: id(3), actorRole: 'administrator', installation }; },
+    async identify() { return { actorId: id(3), actorRole: 'administrator', installation }; },
+    async runCashierIdentified(proof, work) { return this.runCashierAuthorized(proof, 'staff', work); },
   };
   const store = {
     async drawers() { return [...state.drawers].sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id)); },

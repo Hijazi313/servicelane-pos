@@ -17,6 +17,9 @@ export function billingFixture() {
   const access = {
     async authorize(proof, admin) { if (denied || proof.session !== 'offline') throw new AccessError('UNAUTHENTICATED', 'Denied'); if (admin && !administrator) throw new AccessError('FORBIDDEN', 'Denied'); },
     async me(proof) { await this.authorize(proof); return { ...scope.installation, business: {} }; },
+    async cashierReadContext(proof, admin) { await this.authorize(proof, admin); return { actorId: scope.actorId, actorRole: administrator ? 'administrator' : 'staff', installation: { ...scope.installation, business: {} } }; },
+    async identify(proof) { await this.authorize(proof); return { actorId: scope.actorId, actorRole: administrator ? 'administrator' : 'staff', installation: { ...scope.installation, business: {} } }; },
+    async runIdentified(proof, operation) { return this.runAuthorized(proof, 'staff', operation); },
     async runAuthorized(proof, role, operation) {
       await this.authorize(proof, role === 'administrator');
       if (proof.csrf !== 'offline-csrf') throw new AccessError('FORBIDDEN', 'Denied');

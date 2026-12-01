@@ -16,6 +16,7 @@ import {
 import {
   cookie,
   proof,
+  staffReadContext,
   type AccessRequest,
   type AccessReply,
 } from "./access-http.helpers.js";
@@ -77,14 +78,19 @@ export class AccessController {
     ]);
   }
   @Get("auth/me")
-  @AccessEntry("staff")
+  @AccessEntry("identity-read")
   me(@Req() request: AccessRequest) {
-    return this.access.me(proof(request));
+    return request.verifiedIdentity;
   }
   @Get("context")
-  @AccessEntry("staff")
-  context(@Req() request: AccessRequest) {
-    return this.access.me(proof(request), true);
+  @AccessEntry("staff-read-context")
+  async context(@Req() request: AccessRequest) {
+    const result = staffReadContext(request);
+    if ('sessionIdleMinutes' in result) {
+      const { sessionIdleMinutes: _sessionIdleMinutes, ...publicContext } = result;
+      return publicContext;
+    }
+    return result;
   }
   @Post("auth/password")
   @HttpCode(200)
@@ -100,17 +106,17 @@ export class AccessController {
     );
   }
   @Get("staff")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   list(@Req() request: AccessRequest) {
     return this.access.list(proof(request));
   }
   @Post("staff")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   create(@Body() body: unknown, @Req() request: AccessRequest) {
     return this.access.create(body, proof(request));
   }
   @Patch("staff/:id")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   patch(
     @Param("id") id: string,
     @Body() body: unknown,
@@ -120,7 +126,7 @@ export class AccessController {
   }
   @Post("staff/:id/password-reset")
   @HttpCode(204)
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   reset(
     @Param("id") id: string,
     @Body() body: unknown,

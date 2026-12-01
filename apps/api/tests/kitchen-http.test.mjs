@@ -64,7 +64,7 @@ test('Kitchen HTTP dispatch/read/summary/state, access boundary and safe conflic
     assert.equal((await h.request('DELETE', '/' + ticket.id)).statusCode, 404);
   } finally { await h.app.close(); }
 });
-test('Kitchen HTTP denies revoked/disabled/grantless calls and hides persistence failures', async () => {
+test('Kitchen HTTP denies revoked/disabled sessions and hides persistence failures', async () => {
   const h = await harness();
   try {
     const order = await h.capture();
@@ -72,7 +72,7 @@ test('Kitchen HTTP denies revoked/disabled/grantless calls and hides persistence
     assert.equal(failure.statusCode, 500); assertProblem(failure, 500, 'INTERNAL_ERROR'); assert.doesNotMatch(failure.body, /SyntheticPrivate|SQL/); assert.equal(h.records().length, 0);
     h.state().session.revokedAt = new Date(); assert.equal((await h.request('POST', '', { orderId: order.id })).statusCode, 401);
     h.state().session.revokedAt = null; h.state().account.status = 'disabled'; assert.equal((await h.request('GET')).statusCode, 401);
-    h.state().account.status = 'active'; h.state().account.branchIds = []; assert.equal((await h.request('GET')).statusCode, 403);
+    h.state().account.status = 'active'; h.state().account.branchIds = []; assert.equal((await h.request('GET')).statusCode, 200);
   } finally { await h.app.close(); }
 });
 

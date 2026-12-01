@@ -15,7 +15,7 @@ export function fixture() {
   let state = { orders: [], policies: {}, catalogue: [], account: { id: randomUUID(), businessId: installation.businessId, branchIds: [installation.branchId], role: 'administrator', status: 'active', passwordChangeRequired: false }, session: { digest: digest(sessionToken), businessId: installation.businessId, createdAt: now, lastActivityAt: now, revokedAt: null, csrfToken: csrf } };
   state.session.accountId = state.account.id;
   let queue = Promise.resolve(), active, reads = 0, failSave = false;
-  const accessStore = { run(work) {
+  const accessStore = { async readIdentity(key) { return key === state.session.digest ? structuredClone({ session: state.session, account: state.account }) : undefined; }, run(work) {
     const result = queue.then(async () => {
       const before = structuredClone(state); active = { id: Symbol('synthetic') };
       try { return await work({ context: active, getSession: async key => key === state.session.digest ? structuredClone(state.session) : undefined,

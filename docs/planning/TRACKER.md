@@ -27,7 +27,8 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
-| Cashier order capture | `codex/cashier-order-capture`, `/Users/macbookpro/Documents/personal/restaurant-pos-custom` | Primary agent | Based on `main` at `e32c065`; local only, publication unauthorized | [Cashier capture](frontend/cashier-order-capture.md) |
+| Cashier order capture | Source on `main`; no active checkout assignment | Unassigned | Review and user acceptance remain pending | [Cashier capture](frontend/cashier-order-capture.md) |
+| Identity and API performance closeout | `codex/menu-performance-investigation`, same checkout | Primary agent | User accepted development speed and authorized integration to `main`; prior Orders and session-setting commits are included, with inactivity settings superseded | [Identity/session behavior](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification), [performance evidence](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) |
 
 ## Historical records
 

@@ -1,10 +1,15 @@
 # Business capability index
 
+The stored inactivity-policy column is unused by the active identity flow; its settings routes were removed. The historical storage entry below does not imply current inactivity enforcement.
+
+Identity-only source change: signed-in staff may update display and session settings; administrator-only descriptions below are historical.
+
 | Capability | Public entry point | Purpose | Important constraints |
 | --- | --- | --- | --- |
 | Initial business creation | [BusinessService via public.ts](../public.ts) | Create business, initial branch and binding | Operator bootstrap only; caller supplies active opaque transaction after bootstrap lock; rejects existing business data; staging provisioning/rollback/concurrency verified; no production claim |
 | Installation context | [BusinessService via public.ts](../public.ts) | Resolve validated explicit binding; validate bootstrap branch ownership | Optional opaque transaction keeps context resolution in the caller transaction; resolution is not authorization; ownership validates the current bound branch; BA-02 access source enforces staff grants |
 | Configuration validation | [validateBusinessConfiguration via public.ts](../public.ts) | Validate reusable names, currency and timezone | Rejects unknown fields; no fiscal defaults, identity hardcoding or connection selection |
+| Session inactivity policy storage | [BusinessService](../infrastructure/business.service.ts) | Store the bound business's inactivity timeout | Migration 0008 applied on the configured database; settings writes remain unverified on PostgreSQL. Authentication owns policy enforcement and administrator authorization |
 
 See the [module overview](README.md) for boundaries and links to specifications and delivery evidence.
 

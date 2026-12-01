@@ -5,8 +5,8 @@ import { OrderPreparationService } from '../dist/orders-check/modules/orders/pub
 export function fixture() {
   const h = ordersFixture();
   let records = [], sequence = 0n, active, failInsert = false, projectionReads = 0;
-  const run = h.access.runAuthorized.bind(h.access);
-  h.access.runAuthorized = (proof, policy, work) => run(proof, policy, async scope => {
+  const run = h.access.runIdentified.bind(h.access);
+  h.access.runIdentified = (proof, work) => run(proof, async scope => {
     const before = structuredClone(records); active = scope.transaction;
     try { return await work(scope); } catch (error) { records = before; throw error; } finally { active = undefined; }
   });

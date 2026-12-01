@@ -22,7 +22,9 @@ async function harness() {
   let state = { catalogue: [], account: { id: randomUUID(), businessId: installation.businessId, branchIds: [installation.branchId], role: 'administrator', status: 'active', passwordChangeRequired: false }, session: { digest: digest(sessionToken), businessId: installation.businessId, createdAt: now, lastActivityAt: now, revokedAt: null, csrfToken: csrf } };
   state.session.accountId = state.account.id;
   let queue = Promise.resolve();
-  const store = { run(work) {
+  let accessRuns = 0;
+  const store = { async readIdentity(key) { return key === state.session.digest ? structuredClone({ session: state.session, account: state.account }) : undefined; }, run(work) {
+    accessRuns++;
     const result = queue.then(async () => {
       const before = structuredClone(state);
       try { return await work({ context: { id: Symbol() }, getSession: async key => key === state.session.digest ? structuredClone(state.session) : undefined, findAccount: async business => business === installation.businessId ? structuredClone(state.account) : undefined, saveSession: async session => { state.session = structuredClone(session); } }); }
@@ -47,10 +49,29 @@ async function harness() {
   const app = await NestFactory.create(TestModule, createHttpAdapter({ trustedProxies: ['127.0.0.1'], bodyLimit: REQUEST_BODY_LIMIT_BYTES }, () => {}), { logger: false, abortOnError: false });
   await app.init(); await app.getHttpAdapter().getInstance().ready();
   const request = (method, path, payload, overrides = {}) => app.inject({ method, url: '/api/v1/menu' + path, ...(payload === undefined ? {} : { payload }), headers: { host: 'pos.test', 'x-forwarded-proto': 'https', origin: 'https://pos.test', cookie: `__Host-session=${sessionToken}`, 'x-csrf-token': csrf, ...overrides } });
-  return { app, request, state: () => state, installation };
+  return { app, request, state: () => state, installation, accessRuns: () => accessRuns };
 }
 const definition = { kind: 'item', name: 'Burger', active: true, sized: false, variants: [{ name: 'Default', price: '450', active: true }], addOnGroups: [] };
 const editable = row => { const { id, revision, currencyCode, scale, ...definition } = row; return definition; };
+
+test('Menu reads use no identity transaction regardless of role', async () => {
+  const h = await harness();
+  try {
+    const created = await h.request('POST', '/offerings', { definition });
+    const id = created.json().id;
+    for (const [method, path, payload] of [
+      ['GET', '/offerings'], ['GET', `/offerings/${id}`], ['GET', '/definitions'],
+      ['GET', `/definitions/${id}`], ['QUERY', '/resolve', { offeringId: id }],
+    ]) {
+      const before = h.accessRuns();
+      assert.equal((await h.request(method, path, payload)).statusCode, 200);
+      assert.equal(h.accessRuns() - before, 0);
+    }
+    h.state().account.role = 'staff';
+    assert.equal((await h.request('GET', '/definitions')).statusCode, 200);
+    assert.equal((await h.request('GET', `/definitions/${id}`)).statusCode, 200);
+  } finally { await h.app.close(); }
+});
 
 test('QUERY previews are staff-scoped reads without CSRF; legacy POST remains protected', async () => {
   const h = await harness();
@@ -71,26 +92,24 @@ test('QUERY previews are staff-scoped reads without CSRF; legacy POST remains pr
     assert.equal((await h.request('QUERY', '/resolve', { offeringId: item.id }, { origin: 'https://foreign.test' })).statusCode, 403);
     assert.equal((await h.request('QUERY', '/resolve', { offeringId: item.id, extra: true })).statusCode, 400);
     h.state().account.branchIds = [];
-    assert.equal((await h.request('QUERY', '/resolve', { offeringId: item.id })).statusCode, 403);
+    assert.equal((await h.request('QUERY', '/resolve', { offeringId: item.id })).statusCode, 200);
     h.state().account.branchIds = [h.installation.branchId]; h.state().session.revokedAt = new Date();
     assert.equal((await h.request('QUERY', '/resolve', { offeringId: item.id })).statusCode, 401);
     assert.deepEqual(h.state().catalogue, before);
   } finally { await h.app.close(); }
 });
 
-test('actual Menu HTTP uses MN-00: admin CRUD, staff active reads/resolution, no inactive disclosure', async () => {
+test('actual Menu HTTP allows signed-in staff maintenance and filters active reads', async () => {
   const h = await harness();
   try {
     const created = await h.request('POST', '/offerings', { definition }); assert.equal(created.statusCode, 201);
     const item = created.json(); assert.equal(item.revision, 1);
     assert.equal((await h.request('GET', '/offerings/' + item.id)).statusCode, 200);
     h.state().account.role = 'staff';
-    assert.equal((await h.request('POST', '/offerings', { definition })).statusCode, 403);
-    assert.equal((await h.request('GET', '/definitions')).statusCode, 403);
-    assert.equal((await h.request('GET', '/definitions/' + item.id)).statusCode, 403);
+    assert.equal((await h.request('GET', '/definitions')).statusCode, 200);
+    assert.equal((await h.request('GET', '/definitions/' + item.id)).statusCode, 200);
     const resolved = await h.request('POST', '/resolve', { offeringId: item.id });
     assert.equal(resolved.statusCode, 200); assert.equal(resolved.json().total, '450.00');
-    h.state().account.role = 'administrator';
     const update = await h.request('PUT', '/offerings/' + item.id, { definition: { ...editable(item), name: 'Edited burger' }, expectedRevision: 1 });
     assert.equal(update.statusCode, 200); assert.equal(update.json().variants[0].id, item.variants[0].id);
     assert.equal((await h.request('PUT', '/offerings/' + item.id, { definition: editable(item), expectedRevision: 1 })).statusCode, 409);
@@ -103,7 +122,7 @@ test('actual Menu HTTP uses MN-00: admin CRUD, staff active reads/resolution, no
   } finally { await h.app.close(); }
 });
 
-test('Menu rejects invalid input, foreign identity, bad origin/CSRF and revoked/grant-restricted sessions', async () => {
+test('Menu rejects invalid input, foreign identity, bad origin/CSRF and revoked sessions', async () => {
   const h = await harness();
   try {
     assert.equal((await h.request('POST', '/offerings', { definition }, { 'x-csrf-token': 'bad' })).statusCode, 403);
@@ -112,7 +131,7 @@ test('Menu rejects invalid input, foreign identity, bad origin/CSRF and revoked/
     assert.equal(h.state().catalogue.length, 0);
     assert.equal((await h.request('GET', '/offerings/' + randomUUID())).statusCode, 404);
     h.state().account.branchIds = [];
-    assert.equal((await h.request('POST', '/offerings', { definition })).statusCode, 403);
+    assert.equal((await h.request('GET', '/offerings')).statusCode, 200);
     h.state().account.branchIds = [h.installation.branchId]; h.state().account.passwordChangeRequired = true;
     assert.equal((await h.request('GET', '/offerings')).statusCode, 403);
     h.state().account.passwordChangeRequired = false; h.state().session.revokedAt = new Date();

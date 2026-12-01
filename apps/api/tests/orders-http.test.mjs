@@ -46,7 +46,6 @@ test('actual HTTP capture/read, reconfirmation details, safe errors and existing
     const wrong = h.body(); wrong.lines[0].expectedUnitMinor = '0';
     const conflict = await h.request('POST', '', wrong); assert.equal(conflict.statusCode, 409);
     assert.equal(conflict.json().code, 'PRICE_CONFIRMATION_REQUIRED'); assert.equal(conflict.json().details.lines[0].unitMinor, '1234');
-    assert.equal((await h.request('PUT', '/capture-policy', { maxLines: 1, maxQuantity: 1, expectedRevision: 0 })).statusCode, 403);
     assert.equal((await h.request('POST', '', body, { 'x-csrf-token': 'wrong' })).statusCode, 403);
     assert.equal((await h.request('POST', '', body, { origin: 'https://foreign.test' })).statusCode, 403);
     assert.equal((await h.request('GET', '/' + randomUUID())).statusCode, 404);
@@ -60,12 +59,12 @@ test('actual HTTP capture/read, reconfirmation details, safe errors and existing
   } finally { await h.app.close(); }
 });
 
-test('HTTP denies revoked/disabled/grantless callers; Menu errors and actual input boundary stay safe', async () => {
+test('HTTP denies revoked/disabled sessions; Menu errors and actual input boundary stay safe', async () => {
   const h = await harness();
   try {
     h.state().session.revokedAt = new Date(); assert.equal((await h.request('POST', '', h.body())).statusCode, 401);
     h.state().session.revokedAt = null; h.state().account.status = 'disabled'; assert.equal((await h.request('POST', '', h.body())).statusCode, 401);
-    h.state().account.status = 'active'; h.state().account.branchIds = []; assert.equal((await h.request('POST', '', h.body())).statusCode, 403);
+    h.state().account.status = 'active'; h.state().account.branchIds = []; assert.equal((await h.request('GET', '/capture-policy')).statusCode, 200);
     h.state().account.branchIds = [h.installation.branchId];
     const missing = h.body(); missing.lines[0].selection.offeringId = randomUUID(); assert.equal((await h.request('POST', '', missing)).statusCode, 404);
     h.state().catalogue[0].active = false; assert.equal((await h.request('POST', '', h.body())).json().code, 'MENU_SELECTION_CONFLICT');
@@ -146,6 +145,34 @@ test('order listing validates queries, scopes pages and excludes private snapsho
     h.installation.branchId = randomUUID(); h.state().account.branchIds = [h.installation.branchId];
     assert.equal((await h.request('GET', `?limit=2&cursor=${cursor}`)).statusCode, 400);
     h.state().session.revokedAt = new Date(); assert.equal((await h.request('GET', '')).statusCode, 401);
+  } finally { await h.app.close(); }
+});
+
+test('order listing checks current authority once before validation and never lists for denied staff', async () => {
+  const h = await harness();
+  try {
+    let checks = 0, lists = 0, genericChecks = 0;
+    const readContext = h.access.identify.bind(h.access);
+    const authorize = h.access.authorize.bind(h.access);
+    h.access.identify = async (...args) => { checks++; return readContext(...args); };
+    h.access.authorize = async (...args) => { genericChecks++; return authorize(...args); };
+    h.store.list = async (business, branch) => {
+      lists++; assert.equal(business, h.installation.businessId); assert.equal(branch, h.installation.branchId); return [];
+    };
+    assert.equal((await h.request('GET', '')).statusCode, 200);
+    assert.equal(checks, 1); assert.equal(genericChecks, 0); assert.equal(lists, 1);
+    h.state().session.revokedAt = new Date();
+    assert.equal((await h.request('GET', '?limit=0')).statusCode, 401);
+    h.state().session.revokedAt = null; h.state().account.status = 'disabled';
+    assert.equal((await h.request('GET', '')).statusCode, 401);
+    h.state().account.status = 'active'; h.state().account.branchIds = [];
+    assert.equal((await h.request('GET', '')).statusCode, 200);
+    h.state().account.branchIds = [h.installation.branchId]; h.state().account.passwordChangeRequired = true;
+    assert.equal((await h.request('GET', '')).statusCode, 403);
+    h.state().account.passwordChangeRequired = false;
+    assert.equal((await h.request('GET', '', undefined, { cookie: '' })).statusCode, 401);
+    assert.equal((await h.request('GET', '', undefined, { origin: 'https://foreign.test' })).statusCode, 403);
+    assert.equal(lists, 2);
   } finally { await h.app.close(); }
 });
 

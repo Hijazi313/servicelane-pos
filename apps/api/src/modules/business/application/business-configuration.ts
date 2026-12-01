@@ -13,6 +13,7 @@ export interface InitialBusinessConfiguration {
 export interface InstallationContext extends InitialBusinessConfiguration {
   businessId: string;
   branchId: string;
+  sessionIdleMinutes: number | null;
 }
 
 export function inputObject(value: unknown, allowed: readonly string[], field: string): Record<string, unknown> {

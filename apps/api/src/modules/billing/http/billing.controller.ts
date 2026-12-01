@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, Req, Res, UseFilters } from '@nestjs/common';
-import { AccessEntry, proof, type AccessRequest } from '../../authentication/http/public.js';
+import { AccessEntry, proof, staffReadContext, type AccessRequest } from '../../authentication/http/public.js';
 import { HttpContract } from '../../../infrastructure/http/http-contract.decorator.js';
 import { DtoValidationPipe } from '../../../infrastructure/http/dto-validation.pipe.js';
 import { EmptyQueryDto } from '../../../infrastructure/http/empty-query.dto.js';
@@ -11,11 +11,11 @@ import { BillingExceptionFilter } from './billing-exception.filter.js';
 @UseFilters(BillingExceptionFilter)
 export class BillingController {
   constructor(private readonly billing: BillingService) {}
-  @Get('policy') @AccessEntry('staff') @HttpContract()
+  @Get('policy') @AccessEntry('staff-read-context') @HttpContract()
   policy(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto): Promise<PolicyView> {
-    return this.billing.getPolicy(proof(request));
+    return this.billing.getPolicy(proof(request), staffReadContext(request));
   }
-  @Put('policy') @AccessEntry('administrator') @HttpContract()
+  @Put('policy') @AccessEntry('staff') @HttpContract()
   replacePolicy(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto,
     @Body(new DtoValidationPipe()) body: PolicyReplacementDto): Promise<PolicyView> {
     return this.billing.replacePolicy(proof(request), body);
@@ -33,9 +33,9 @@ export class BillingController {
     reply.header('Location', `/api/v1/billing/orders/${bill.orderId}/bill`);
     return bill;
   }
-  @Get('orders/:orderId/bill') @AccessEntry('staff') @HttpContract()
+  @Get('orders/:orderId/bill') @AccessEntry('staff-read-context') @HttpContract()
   get(@Req() request: AccessRequest, @Param(new DtoValidationPipe('path')) params: BillParamsDto,
     @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto): Promise<BillView> {
-    return this.billing.get(proof(request), params.orderId);
+    return this.billing.get(proof(request), params.orderId, staffReadContext(request));
   }
 }

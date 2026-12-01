@@ -17,7 +17,9 @@ test('AppModule dispatches Billing and Cashier requests through their controller
     createHttpAdapter({ trustedProxies: ['127.0.0.1'], bodyLimit: 16_384 }, () => {}),
     { logger: false, abortOnError: false });
   try {
-    const access = mock.method(app.get(AccessService), 'authorize', async () => {});
+    const access = mock.method(app.get(AccessService), 'identify', async () => ({
+      actorId: 'synthetic-staff', actorRole: 'staff', installation: { businessId: 'synthetic-business', branchId: 'synthetic-branch' },
+    }));
     const billing = mock.method(app.get(BillingService), 'getPolicy', async () => ({ configured: false }));
     const drawers = mock.method(app.get(DrawerService), 'listDrawers', async () => []);
     await app.init();

@@ -12,7 +12,6 @@ import {
   RequestMapping,
   RequestMethod,
   UseFilters,
-  ServiceUnavailableException,
 } from "@nestjs/common";
 import { HttpContract } from "../../../infrastructure/http/http-contract.decorator.js";
 import { DtoValidationPipe } from "../../../infrastructure/http/dto-validation.pipe.js";
@@ -22,6 +21,7 @@ import { AccessService } from "../../authentication/public.js";
 import {
   AccessEntry,
   proof,
+  staffReadContext,
   type AccessRequest,
 } from "../../authentication/http/public.js";
 import { MenuListExceptionFilter } from "./menu-list-exception.filter.js";
@@ -48,13 +48,8 @@ export class MenuController {
       throw error;
     }
   }
-  private async context(request: AccessRequest) {
-    const context = await this.access.me(proof(request), true);
-    if (!("business" in context)) throw new ServiceUnavailableException();
-    return context;
-  }
   @Get("offerings")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   @HttpContract()
   @UseFilters(MenuListExceptionFilter)
   async list(
@@ -62,61 +57,61 @@ export class MenuController {
     @Query(new DtoValidationPipe("query"))
     _query: EmptyQueryDto,
   ): Promise<Offering[]> {
-    return this.menu.list(await this.context(request));
+    return this.menu.list(staffReadContext(request));
   }
   @Get("offerings/:id")
-  @AccessEntry("staff")
+  @AccessEntry("staff-read-context")
   get(@Req() request: AccessRequest, @Param("id") id: string) {
     return this.boundary(async () =>
-      this.menu.get(await this.context(request), id),
+      this.menu.get(staffReadContext(request), id),
     );
   }
   @Get("definitions")
-  @AccessEntry("administrator")
+  @AccessEntry("staff-read-context")
   definitions(@Req() request: AccessRequest) {
     return this.boundary(async () =>
-      this.menu.list(await this.context(request), true),
+      this.menu.list(staffReadContext(request), true),
     );
   }
   @Get("definitions/:id")
-  @AccessEntry("administrator")
+  @AccessEntry("staff-read-context")
   definition(@Req() request: AccessRequest, @Param("id") id: string) {
     return this.boundary(async () =>
-      this.menu.get(await this.context(request), id, true),
+      this.menu.get(staffReadContext(request), id, true),
     );
   }
   @Post("offerings")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   create(@Req() request: AccessRequest, @Body() body: unknown) {
     return this.boundary(() =>
-      this.access.runAuthorized(proof(request), "administrator", (scope) =>
+      this.access.runIdentified(proof(request), (scope) =>
         this.menu.save(scope, body),
       ),
     );
   }
   @Put("offerings/:id")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   update(
     @Req() request: AccessRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
     return this.boundary(() =>
-      this.access.runAuthorized(proof(request), "administrator", (scope) =>
+      this.access.runIdentified(proof(request), (scope) =>
         this.menu.save(scope, body, id),
       ),
     );
   }
   @Post("offerings/:id/deactivate")
   @HttpCode(200)
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   deactivate(
     @Req() request: AccessRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
     return this.boundary(() =>
-      this.access.runAuthorized(proof(request), "administrator", (scope) =>
+      this.access.runIdentified(proof(request), (scope) =>
         this.menu.deactivate(scope, id, body),
       ),
     );
@@ -126,14 +121,19 @@ export class MenuController {
   @AccessEntry("staff")
   resolve(@Req() request: AccessRequest, @Body() body: unknown) {
     return this.boundary(() =>
-      this.access.runAuthorized(proof(request), "staff", (scope) =>
+      this.access.runIdentified(proof(request), (scope) =>
         this.menu.resolve(scope, body),
       ),
     );
   }
   @RequestMapping({ method: RequestMethod.QUERY, path: "resolve" })
-  @AccessEntry("staff")
-  queryResolve(@Req() request: AccessRequest, @Body(new DtoValidationPipe("body")) body: ResolveSelectionDto) {
-    return this.boundary(async () => this.menu.preview(await this.context(request), body));
+  @AccessEntry("staff-read-context")
+  queryResolve(
+    @Req() request: AccessRequest,
+    @Body(new DtoValidationPipe("body")) body: ResolveSelectionDto,
+  ) {
+    return this.boundary(async () =>
+      this.menu.preview(staffReadContext(request), body),
+    );
   }
 }

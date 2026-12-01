@@ -34,6 +34,7 @@ class PostgresAccessUnit implements AccessUnit {
   async getSession(digest: string): Promise<Session | undefined> { return (await this.db.select().from(accessSessions).where(eq(accessSessions.digest, digest)))[0]; }
   async saveSession(session: Session): Promise<void> { await this.db.insert(accessSessions).values(session).onConflictDoUpdate({ target: accessSessions.digest, set: { lastActivityAt: session.lastActivityAt, revokedAt: session.revokedAt } }); }
   async revokeSessions(accountId: string, now: Date): Promise<void> { await this.db.update(accessSessions).set({ revokedAt: now }).where(eq(accessSessions.accountId, accountId)); }
+  async deleteIdleSessions(businessId: string, before: Date): Promise<void> { await this.db.delete(accessSessions).where(and(eq(accessSessions.businessId, businessId), lte(accessSessions.lastActivityAt, before))); }
   async getPrelogin(digest: string): Promise<Prelogin | undefined> { return (await this.db.select().from(accessPrelogins).where(eq(accessPrelogins.digest, digest)))[0]; }
   async savePrelogin(prelogin: Prelogin): Promise<void> { await this.db.insert(accessPrelogins).values(prelogin); }
   async deletePrelogin(digest: string): Promise<void> { await this.db.delete(accessPrelogins).where(eq(accessPrelogins.digest, digest)); }
@@ -45,7 +46,7 @@ class PostgresAccessUnit implements AccessUnit {
   async cleanup(now: Date): Promise<void> {
     const prelogins = this.db.select({ digest: accessPrelogins.digest }).from(accessPrelogins).where(lte(accessPrelogins.expiresAt, now)).limit(100);
     await this.db.delete(accessPrelogins).where(inArray(accessPrelogins.digest, prelogins));
-    const sessions = this.db.select({ digest: accessSessions.digest }).from(accessSessions).where(or(isNotNull(accessSessions.revokedAt), lte(accessSessions.lastActivityAt, new Date(now.getTime() - 30 * 60_000)), lte(accessSessions.createdAt, new Date(now.getTime() - 12 * 60 * 60_000)))).limit(100);
+    const sessions = this.db.select({ digest: accessSessions.digest }).from(accessSessions).where(or(isNotNull(accessSessions.revokedAt), lte(accessSessions.createdAt, new Date(now.getTime() - 12 * 60 * 60_000)))).limit(100);
     await this.db.delete(accessSessions).where(inArray(accessSessions.digest, sessions));
     // Composite keys are selected/deleted together; each cleanup remains bounded.
     const limits = await this.db.select({ kind: accessLimits.kind, key: accessLimits.key }).from(accessLimits).where(lte(accessLimits.expiresAt, now)).limit(100);
@@ -59,6 +60,19 @@ export class PostgresAccessStore extends AccessStore implements OnModuleInit, On
   private timer?: ReturnType<typeof setInterval>;
   private cleaning = false;
   constructor(private readonly database: DatabaseService) { super(); }
+  async readIdentity(digest: string): Promise<{ session: Session; account: Account } | undefined> {
+    const db = this.database.db;
+    const rows = await db.select({ session: accessSessions, account: staffAccounts, passwordHash: staffCredentials.passwordHash })
+      .from(accessSessions).innerJoin(staffAccounts, and(eq(staffAccounts.id, accessSessions.accountId), eq(staffAccounts.businessId, accessSessions.businessId)))
+      .innerJoin(staffCredentials, eq(staffCredentials.accountId, staffAccounts.id)).where(eq(accessSessions.digest, digest));
+    const row = rows[0];
+    if (!row) return undefined;
+    const grants = await db.select({ branchId: staffBranchGrants.branchId }).from(staffBranchGrants)
+      .where(and(eq(staffBranchGrants.businessId, row.account.businessId), eq(staffBranchGrants.accountId, row.account.id)));
+    const account = { ...row.account, role: row.account.role as Account['role'], status: row.account.status as Account['status'],
+      passwordHash: row.passwordHash, branchIds: grants.map(grant => grant.branchId).sort() };
+    return { session: row.session, account };
+  }
   async run<T>(work: (unit: AccessUnit) => Promise<T>): Promise<T> {
     return inTransaction(this.database.db, async (context) => {
       // Fixed installation-local lock shared by every access transaction/worker.
@@ -70,7 +84,9 @@ export class PostgresAccessStore extends AccessStore implements OnModuleInit, On
     this.timer = setInterval(() => {
       if (this.cleaning) return;
       this.cleaning = true;
-      void this.run((unit) => unit.cleanup(new Date())).catch(() => this.logger.warn('Access cleanup unavailable')).finally(() => { this.cleaning = false; });
+      void this.run(async unit => {
+        await unit.cleanup(new Date());
+      }).catch(() => this.logger.warn('Access cleanup unavailable')).finally(() => { this.cleaning = false; });
     }, 60_000);
     this.timer.unref();
   }

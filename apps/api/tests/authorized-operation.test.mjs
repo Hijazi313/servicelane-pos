@@ -46,6 +46,7 @@ function fixture() {
     },
   };
   const store = {
+    readIdentity: async key => key === state.session?.digest ? structuredClone({ session: state.session, account: state.account }) : undefined,
     run: work => inTransaction(database, context => work({
       context,
       getSession: async key => key === state.session?.digest ? structuredClone(state.session) : undefined,
@@ -55,7 +56,7 @@ function fixture() {
   };
   const business = {
     resolveInstallationContext: async context => {
-      transactionDatabase(context);
+      if (context) transactionDatabase(context);
       if (failures.binding) throw new Error('private binding failure');
       return structuredClone(installation);
     },
@@ -224,4 +225,20 @@ test('cashier read context checks current access without requiring CSRF or expos
   assert.equal(context.actorRole, 'administrator');
   f.state().account.status = 'disabled';
   await denies(f.service.cashierReadContext(f.proof), 'UNAUTHENTICATED');
+});
+
+test('identity-only operations retain session and CSRF checks without role or branch admission', async () => {
+  const f = fixture();
+  f.state().account.role = 'staff';
+  f.state().account.branchIds = [];
+  const identity = await f.service.identify(f.proof);
+  assert.equal(identity.actorId, 'admin-a');
+  const result = await f.service.runIdentified(f.proof, async scope => scope.actorId);
+  assert.equal(result, 'admin-a');
+  f.proof.csrf = token();
+  let called = false;
+  await denies(f.service.runIdentified(f.proof, async () => { called = true; }), 'FORBIDDEN');
+  assert.equal(called, false);
+  f.state().session.revokedAt = new Date(f.now);
+  await denies(f.service.identify(f.proof), 'UNAUTHENTICATED');
 });

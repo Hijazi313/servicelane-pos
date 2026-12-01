@@ -1,0 +1,2 @@
+ALTER TABLE "businesses" ADD COLUMN "session_idle_minutes" integer DEFAULT 30;--> statement-breakpoint
+ALTER TABLE "businesses" ADD CONSTRAINT "business_session_idle_minutes_range" CHECK ("businesses"."session_idle_minutes" IS NULL OR "businesses"."session_idle_minutes" BETWEEN 1 AND 720);

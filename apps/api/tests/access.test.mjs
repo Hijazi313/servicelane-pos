@@ -9,9 +9,13 @@ const replacement = 'a new valid local password';
 const denies = (promise, reason, message) => assert.rejects(promise, e => { assert.equal('status' in e, false); assert.equal('retryAfter' in e, false); return e.reason === reason && (!message || e.message === message); });
 function fixture() {
   const businessId = randomUUID(), branchId = randomUUID();
-  let state = { accounts: new Map(), sessions: new Map(), prelogin: new Map(), limits: new Map(), events: [] };
+  let state = { accounts: new Map(), sessions: new Map(), prelogin: new Map(), limits: new Map(), events: [], idleMinutes: 30 };
   let clock = Date.UTC(2026, 9, 12), queue = Promise.resolve();
-  const store = { failed: false, run(work) {
+  const store = { failed: false, async readIdentity(key) {
+    if (store.failed) throw new Error('private database detail');
+    const session = state.sessions.get(key), account = session && state.accounts.get(session.accountId);
+    return session && account ? structuredClone({ session, account }) : undefined;
+  }, run(work) {
     const result = queue.then(async () => {
       if (store.failed) throw new Error('private database detail');
       const before = structuredClone(state);
@@ -23,6 +27,7 @@ function fixture() {
         getSession: async key => structuredClone(state.sessions.get(key)),
         saveSession: async s => { state.sessions.set(s.digest, structuredClone(s)); },
         revokeSessions: async (id, now) => { for (const s of state.sessions.values()) if (s.accountId === id) s.revokedAt = now; },
+        deleteIdleSessions: async (bid, before) => { for (const [key, session] of state.sessions) if (session.businessId === bid && session.lastActivityAt <= before) state.sessions.delete(key); },
         getPrelogin: async key => structuredClone(state.prelogin.get(key)),
         savePrelogin: async s => { state.prelogin.set(s.digest, structuredClone(s)); },
         deletePrelogin: async key => { state.prelogin.delete(key); },
@@ -37,7 +42,8 @@ function fixture() {
     queue = result.catch(() => {}); return result;
   } };
   const business = {
-    resolveInstallationContext: async () => ({ businessId, branchId }),
+    resolveInstallationContext: async () => ({ businessId, branchId, sessionIdleMinutes: state.idleMinutes }),
+    setSessionIdleMinutes: async (bid, minutes) => { assert.equal(bid, businessId); state.idleMinutes = minutes; },
     validateBranchOwnership: async (bid, branch) => { if (bid !== businessId || branch !== branchId) throw new Error('foreign ownership'); },
   };
   const hasher = { calls: [], hash: async p => { hasher.calls.push('hash'); return `hash:${p}`; }, verify: async (p, h) => { hasher.calls.push('verify'); return h === `hash:${p}`; }, dummy: async () => { hasher.calls.push('dummy'); return false; } };
@@ -52,7 +58,40 @@ function fixture() {
   return { service, store, business, hasher, businessId, branchId, account, pre, login, proof, state: () => state, advance: ms => { clock += ms; } };
 }
 
-test('staff lifecycle enforces roles, initial change, safe outputs and last administrator', async () => {
+test('business inactivity setting changes expiry without reviving expired sessions', async () => {
+  const f = fixture(), admin = f.account(), staff = f.account({ role: 'staff' });
+  const oldStaff = await f.login(staff);
+  f.advance(31 * 60_000);
+  const administrator = await f.login(admin), p = f.proof(administrator);
+  await denies(f.service.me(f.proof(oldStaff)), 'UNAUTHENTICATED');
+  assert.deepEqual(await f.service.updateSessionSettings(p, { idleMinutes: 60 }), { idleMinutes: 60 });
+  await denies(f.service.me(f.proof(oldStaff)), 'UNAUTHENTICATED');
+  const current = await f.login(staff);
+  f.advance(40 * 60_000);
+  await f.service.me(f.proof(current));
+  assert.deepEqual(await f.service.updateSessionSettings(f.proof(current), { idleMinutes: 60 }), { idleMinutes: 60 });
+  const freshAdmin = f.proof(await f.login(admin));
+  await denies(f.service.updateSessionSettings({ ...freshAdmin, csrf: 'wrong' }, { idleMinutes: null }), 'FORBIDDEN');
+  assert.deepEqual(await f.service.updateSessionSettings(freshAdmin, { idleMinutes: null }), { idleMinutes: null });
+  const disabled = await f.login(staff);
+  f.advance(11 * 60 * 60_000);
+  await f.service.me(f.proof(disabled));
+  f.advance(60 * 60_000);
+  await denies(f.service.me(f.proof(disabled)), 'UNAUTHENTICATED');
+  for (const value of [-1, 0, 721, 1.5, '30', undefined]) await denies(f.service.updateSessionSettings(freshAdmin, { idleMinutes: value }), 'INVALID_INPUT');
+});
+
+test('identity remains valid without activity updates until the 12-hour maximum', async () => {
+  const f = fixture(), account = f.account(), result = await f.login(account), p = f.proof(result);
+  const before = f.state().sessions.get(digest(result.sessionToken)).lastActivityAt;
+  f.advance(11 * 60 * 60_000);
+  assert.equal((await f.service.identify(p)).actorId, account.id);
+  assert.deepEqual(f.state().sessions.get(digest(result.sessionToken)).lastActivityAt, before);
+  f.advance(60 * 60_000);
+  await denies(f.service.identify(p), 'UNAUTHENTICATED');
+});
+
+test('staff lifecycle requires identity, initial change, safe outputs and last administrator', async () => {
   const f = fixture(), admin = f.account(), session = await f.login(admin), p = f.proof(session);
   const staff = await f.service.create({ username: 'new.staff', role: 'staff', branchId: f.branchId, password: secret }, p);
   assert.equal(staff.passwordChangeRequired, true); assert.equal('passwordHash' in staff, false);
@@ -63,7 +102,7 @@ test('staff lifecycle enforces roles, initial change, safe outputs and last admi
   assert.equal(changed.account.passwordChangeRequired, false);
   await denies(f.service.me(restrictedProof), 'UNAUTHENTICATED');
   assert.equal((await f.service.me(f.proof(changed))).role, 'staff');
-  await denies(f.service.create({ username: 'other', role: 'staff', branchId: f.branchId, password: secret }, f.proof(changed)), 'FORBIDDEN');
+  assert.equal((await f.service.create({ username: 'other', role: 'staff', branchId: f.branchId, password: secret }, f.proof(changed))).username, 'other');
   await denies(f.service.patch(admin.id, { status: 'disabled' }, p), 'CONFLICT');
   assert.ok(f.state().events.some(e => e.action === 'staff.update' && e.success === false && e.actorId === admin.id && e.targetId === admin.id));
   await denies(f.service.patch(admin.id, { role: 'staff' }, p), 'CONFLICT');
@@ -135,7 +174,7 @@ test('active logout rejects prelogin proof and only succeeds after server-side r
 test('logout retains prelogin fallback for expired, revoked and absent sessions', async () => {
   for (const state of ['expired', 'revoked', 'absent']) {
     const f = fixture(), a = f.account(), session = await f.login(a);
-    if (state === 'expired') f.advance(30 * 60_000);
+    if (state === 'expired') f.advance(12 * 60 * 60_000);
     if (state === 'revoked') await f.service.logout(f.proof(session));
     const pre = await f.pre();
     await f.service.logout({ ...pre, ...(state === 'absent' ? {} : { session: session.sessionToken }) });
@@ -177,7 +216,7 @@ test('revocation while admin hash work is pending prevents mutation on transacti
   assert.equal([...f.state().accounts.values()].some(a => a.username === 'race.staff'), false);
 });
 
-test('installation and branch boundaries deny foreign identities and grants', async () => {
+test('installation boundaries deny foreign identities while sign-in does not require a branch grant', async () => {
   const f = fixture(), a = f.account(), s = await f.login(a), p = f.proof(s);
   const foreign = f.account({ businessId: randomUUID() });
   await denies(f.service.patch(foreign.id, { displayName: 'changed' }, p), 'NOT_FOUND');
@@ -185,7 +224,7 @@ test('installation and branch boundaries deny foreign identities and grants', as
   f.state().sessions.get(digest(s.sessionToken)).businessId = randomUUID();
   await denies(f.service.me(p), 'UNAUTHENTICATED');
   const g = fixture(), noGrant = g.account({ branchIds: [randomUUID()] });
-  await denies(g.login(noGrant), 'UNAUTHENTICATED');
+  assert.ok((await g.login(noGrant)).sessionToken);
 });
 
 test('local recovery revokes old credentials and sessions, restricts replacement, and outage fails closed', async () => {
@@ -269,7 +308,7 @@ test('hashing errors and rejected login completion settle only their own reserva
     if (mode === 'hash-error') f.hasher.verify = async () => { throw new Error('Hash unavailable'); };
     if (mode === 'consumed-csrf') f.hasher.verify = async () => { f.state().prelogin.clear(); return true; };
     if (mode === 'transaction-rollback') {
-      f.hasher.verify = async () => { f.business.validateBranchOwnership = async () => { throw new Error('Ownership unavailable'); }; return true; };
+      f.hasher.verify = async () => { f.business.resolveInstallationContext = async () => { throw new Error('Installation unavailable'); }; return true; };
     }
     await denies(f.service.login({ username: a.username, password: secret }, pre, 'socket'), mode === 'consumed-csrf' ? 'FORBIDDEN' : 'UNAVAILABLE');
     const limit = f.state().limits.get(`account:${digest(a.username)}`);
