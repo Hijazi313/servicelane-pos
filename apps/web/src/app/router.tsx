@@ -3,6 +3,8 @@ import { App, SessionGate } from './app';
 import { HomeScreen, LoginScreen, PasswordScreen } from '../features/access/access-screens';
 import { MenuPage } from '../features/menu/menu-page';
 import { CashierScreen } from '../features/cashier/cashier-screen';
+import { DrawerManagement } from '../features/cashier/drawer-management';
+import { SettingsScreen, PaymentSettings } from '../features/cashier/settings-screen';
 import { KitchenScreen } from '../features/kitchen/kitchen-screen';
 
 const rootRoute = createRootRoute({ component: App });
@@ -25,8 +27,17 @@ function KitchenRoute() {
   const navigate = useNavigate();
   return <SessionGate require="staff"><KitchenScreen onBack={() => void navigate({ to: '/' })} /></SessionGate>;
 }
+function DrawerManagementRoute() {
+  const navigate = useNavigate();
+  return <SessionGate require="staff"><DrawerManagement onBack={() => void navigate({ to: '/settings' })} /></SessionGate>;
+}
+const drawerManagementRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings/cash-drawers', component: DrawerManagementRoute });
+function SettingsRoute() { const navigate = useNavigate(); return <SessionGate require="staff"><SettingsScreen onBack={() => void navigate({ to: '/' })} onDrawers={() => void navigate({ to: '/settings/cash-drawers' })} onPayment={() => void navigate({ to: '/settings/payment' })}/></SessionGate>; }
+function PaymentSettingsRoute() { const navigate = useNavigate(); return <SessionGate require="staff"><PaymentSettings onBack={() => void navigate({ to: '/settings' })}/></SessionGate>; }
+const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsRoute });
+const paymentSettingsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings/payment', component: PaymentSettingsRoute });
 const kitchenRoute = createRoute({ getParentRoute: () => rootRoute, path: '/kitchen', component: KitchenRoute });
-export const router = createRouter({ routeTree: rootRoute.addChildren([homeRoute, menuRoute, cashierRoute, kitchenRoute, loginRoute, passwordRoute]) });
+export const router = createRouter({ routeTree: rootRoute.addChildren([homeRoute, menuRoute, cashierRoute, settingsRoute, paymentSettingsRoute, drawerManagementRoute, kitchenRoute, loginRoute, passwordRoute]) });
 
 declare module '@tanstack/react-router' {
   interface Register { router: typeof router }

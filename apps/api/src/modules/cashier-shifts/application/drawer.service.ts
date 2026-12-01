@@ -87,6 +87,19 @@ export class DrawerService {
       const drawer = { id: randomUUID(), label }; await this.store.insertDrawer(scope.installation, drawer, scope.transaction); return drawer;
     });
   }
+  async renameDrawer(proof: Proof, drawerIdInput: unknown, input: unknown): Promise<Record<string, unknown>> {
+    const drawerId = id(drawerIdInput); const f = fields(input, ['label', 'expectedLabel', 'retryKey']);
+    const label = text(f.get('label'), 120); const expectedLabel = text(f.get('expectedLabel'), 120); const retryKey = id(f.get('retryKey'));
+    return this.mutate(proof, 'rename-drawer', retryKey, { drawerId, label, expectedLabel }, async scope => {
+      const current = await this.store.drawer(scope.installation, drawerId, scope.transaction);
+      if (!current) throw new DrawerError('DRAWER_NOT_FOUND');
+      if (current.label !== expectedLabel) throw new DrawerError('STALE_DRAWER');
+      const duplicate = await this.store.drawerByLabel(scope.installation, label, scope.transaction);
+      if (duplicate && duplicate.id !== drawerId) throw new DrawerError('DRAWER_EXISTS');
+      if (!await this.store.renameDrawer(scope.installation, drawerId, expectedLabel, label, scope.transaction)) throw new DrawerError('STALE_DRAWER');
+      return { id: drawerId, label };
+    });
+  }
   async listDrawers(proof: Proof, verified?: CashierReadContext): Promise<{ id: string; label: string }[]> {
     const context = verified ?? await this.access.identify(proof);
     const drawers = await this.store.drawers(context.installation);

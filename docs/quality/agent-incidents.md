@@ -11,6 +11,23 @@
 
 ## Entries
 
+## INC-20261202-01 — Payment settings controls lacked spacing
+
+- Severity / status: S3 / corrected.
+- Violation and evidence: The delivered payment settings form did not follow the frontend interaction guidance for clear form layout. On 2026-12-02 the user reported cramped controls; browser inspection showed the fieldset rendering actions, confirmation and the reason label inline.
+- Impact: The user had to report the layout problem and request corrective work.
+- Correction: The [billing setup form](../../apps/web/src/features/cashier/billing-setup.tsx) now uses Ant Design vertical spacing for sections and rule fields. The user subsequently identified that expanded fields remained stretched across the page. Responsive tax and charge rows were added and inspected in the desktop browser; tablet and independent rendered review remain pending.
+- Prevention / user review: Apply the existing browser review and form layout guidance before handoff; no policy change proposed / pending.
+
+## INC-20261201-03 — Billing configuration placed in checkout
+
+- Severity / status: S3 / open; user review pending.
+- Violation and evidence: The cashier journey required identifying the staff task and its prerequisites under the [frontend interaction guidance](../../.agents/skills/frontend-development/references/react-interaction.md#design-judgment). The agent placed billing configuration in [payment](../../apps/web/src/features/cashier/payment-panel.tsx), leaving the cashier facing policy setup during checkout. The user identified this in the actual screen and directed a dedicated configuration area.
+- Impact: The user had to identify the workflow problem and request corrective work. No database mutation, production use or operational harm is evidenced.
+- Correction: The next chat should design the requested configuration area and move setup out of checkout; the current source is preserved and remains incomplete. No correction is claimed yet.
+- Prevention / user review: Apply the existing staff-task and prerequisite guidance before implementing setup or checkout interactions; no policy or skill change proposed / pending.
+
+
 Entries below assess already-observed events in this active thread following the user’s instruction to apply the adopted skill. No repository-wide or unrelated historical audit was performed. Sandbox evaluation incidents are fictional fixtures and are not imported here. Severity and correction status remain provisional; only the user closes entries or decides prevention proposals.
 
 ## INC-20261121-04 — Module status added to general API skill

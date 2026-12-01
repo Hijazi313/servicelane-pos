@@ -47,6 +47,10 @@ Before introducing a token, inspect these sources and Ant Design's semantic toke
 
 No application-owned shared UI component is currently exposed for reuse. Prefer Ant Design components and inspect existing patterns before adding a shared component. Extract a pattern when a concrete shared use justifies it. Add, update or remove entries in this table in the same change as the relevant shared component or reusable pattern, and check the links and constraints against the final code.
 
+## Configuration location
+
+Product direction confirmed by the user on 2026-12-01: provide a dedicated Settings area for business configuration, including cashier/drawer and payment configuration. Put configuration workflows there as they are implemented. Operational screens should explain missing setup and offer a clear path to the relevant settings, so staff can return to their task. The in-progress Settings area links to cash drawer management and initial payment setup; payment and shift screens link to settings when prerequisites are missing. Configured billing policy editing remains unavailable. This decision does not define settings fields, access policy or fiscal values.
+
 ## Formatting and content
 
 - Use business-configured currency and timezone from a validated source when available; format exact server-provided monetary values without introducing floating-point rounding or hardcoded PKR assumptions. The example uses placeholder amounts and does not calculate totals.

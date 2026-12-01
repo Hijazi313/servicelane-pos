@@ -85,3 +85,10 @@ body { margin: 0; }
 .saved-order-id { overflow-wrap: anywhere; }
 .saved-order-action { display: grid; justify-items: end; gap: 10px; flex-shrink: 0; }
 @media (max-width: 480px) { .saved-order-card .ant-card-body { flex-wrap: wrap; } .saved-order-action { width: 100%; display: flex; align-items: center; justify-content: space-between; } }
+
+/* Settlement dialogs render outside the cashier page. */
+.cashier-settlement .ant-modal-body { font-size: 16px; }
+.cashier-settlement .ant-btn, .cashier-settlement .ant-input, .cashier-settlement .ant-select-selector { min-height: 48px; font-size: 16px; }
+.cashier-settlement .ant-btn, .cashier-settlement .ant-modal-close { min-width: 48px; }
+.cashier-settlement .ant-select-single { height: 48px; }
+.cashier-settlement label { display: block; }
