@@ -1,13 +1,14 @@
 # Frontend overview
 
-Last reconciled: 2026-11-21, against the linked records in this checkout. Other chats and worktrees are not verified; assignments there are unconfirmed.
+Last reconciled for cashier and Kitchen closeout: 2026-12-01, against the linked records in this checkout. Other chats and worktrees are not verified; assignments there are unconfirmed.
 
 | Work | Status and material limits | Owning detail |
 | --- | --- | --- |
 | Access | Active, pending user acceptance. The user reports local HTTPS login, logout, re-login and hard refresh. Cookie attributes and signed-out routing remain open. | [Access phase tracker](../frontend-access/phase-tracker.md) |
 | Foundation | Complete. On 2026-11-20 the user accepted the basic React, TypeScript and Vite workspace, visible entry point and dev/build commands. The recorded strict typecheck, build and local HTTP page response cover this increment. Access acceptance, representative device rendering and production release are separate. | [Web setup](../../../apps/web/README.md) / [recorded foundation evidence](../tracker-history-2026-11-01.md#current-focus) |
 | Design and theme | Visual direction accepted in general; design decisions and representative browser/device verification remain pending. | [Design baseline](../../design/frontend-design-baseline.md) / [web setup](../../../apps/web/README.md) |
-| Cashier order capture | Active: source implements the approved workflow; redesign, independent UI review and user acceptance remain pending. List pagination and large-history performance remain unverified. | [Scope and evidence](cashier-order-capture.md) |
+| Kitchen preparation | Closed under the user-reported development walkthrough; independent UI and recovery checks deferred; local integration pending. | [Scope and evidence](kitchen-screen.md) |
+| Cashier order capture | Closed under the user-reported journey walkthrough; independent UI and recovery checks deferred. List pagination and large-history performance remain unverified. | [Scope and evidence](cashier-order-capture.md) |
 
 ## Proposed workflow roadmap
 

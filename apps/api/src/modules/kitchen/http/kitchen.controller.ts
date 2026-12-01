@@ -6,7 +6,7 @@ import { EmptyQueryDto } from '../../../infrastructure/http/empty-query.dto.js';
 import { HttpPage } from '../../../infrastructure/http/http-response.interceptor.js';
 import { KitchenService } from '../application/kitchen.service.js';
 import type { TicketSummary, TicketView } from '../application/kitchen-store.js';
-import { AdvanceTicketDto, DispatchTicketDto, TicketParamsDto, TicketQueueQueryDto } from './kitchen-input.dto.js';
+import { AdvanceTicketDto, DispatchTicketDto, OrderStatusQueryDto, TicketParamsDto, TicketQueueQueryDto } from './kitchen-input.dto.js';
 import { KitchenExceptionFilter } from './kitchen-exception.filter.js';
 @Controller('api/v1/kitchen/tickets')
 @UseFilters(KitchenExceptionFilter)
@@ -28,6 +28,10 @@ export class KitchenController {
   ): Promise<HttpPage<TicketSummary>> {
     const page = await this.kitchen.list(proof(request), query, staffReadContext(request));
     return new HttpPage(page.tickets, page.nextCursor ?? null);
+  }
+  @Get('order-status') @AccessEntry('staff-read-context') @HttpContract()
+  statuses(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) query: OrderStatusQueryDto) {
+    return this.kitchen.orderStatuses(query.orderIds, staffReadContext(request));
   }
   @Get(':id') @AccessEntry('staff-read-context') @HttpContract()
   get(@Req() request: AccessRequest,

@@ -76,3 +76,12 @@ body { margin: 0; }
 .cashier-selection-actions { display: flex; justify-content: flex-end; }
 @media (max-width: 900px) { .cashier-workspace { grid-template-columns: minmax(0, 1fr) minmax(320px, 38%); gap: 16px; } .cashier-main { padding: 24px 16px; } .cashier-menu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .cashier-order { padding: 16px; } }
 @media (max-width: 700px) { .cashier-workspace { grid-template-columns: 1fr; } .cashier-order { position: static; } .cashier-order-lines { max-height: none; } }
+
+/* Saved orders keep the status with its order and the action at the opposite edge. */
+.saved-order-card .ant-card-body { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.saved-order-info { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.saved-order-card .ant-typography, .saved-order-info .ant-tag { font-size: 16px; }
+.saved-order-info .ant-tag { line-height: 1.5; white-space: normal; }
+.saved-order-id { overflow-wrap: anywhere; }
+.saved-order-action { display: grid; justify-items: end; gap: 10px; flex-shrink: 0; }
+@media (max-width: 480px) { .saved-order-card .ant-card-body { flex-wrap: wrap; } .saved-order-action { width: 100%; display: flex; align-items: center; justify-content: space-between; } }

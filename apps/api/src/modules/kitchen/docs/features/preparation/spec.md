@@ -92,3 +92,8 @@ All four routes opt into the [shared HTTP boundary](../../../../../infrastructur
 - Full-ticket 1 MiB admission includes the standard envelope and 36-character server request ID plus reserved future transition timestamps. No truncation or financial/actor-field exposure.
 
 Compatibility: raw ticket bodies move under `data`; collection `tickets` becomes data and nextCursor moves to meta.page with final null; legacy error current becomes details; old position cursors are rejected. Repository Kitchen HTTP consumers/restart assertions must migrate together. There is no browser client currently recorded. Historical PostgreSQL reports retain their original contract/source hashes and are not presented as new transport proof. Adapter-level malformed JSON, media/size failures and unmatched routes can occur before method opt-in; their observed legacy fallback is a documented shared-boundary limit, while correlation is established early. Source/method metadata cannot guarantee Problem Details for those paths.
+
+
+## Saved-order status lookup — 2026-12-01
+
+`GET /api/v1/kitchen/tickets/order-status?orderIds=<comma-separated UUIDs>` returns `{data: [{orderId, state}], meta: {requestId}}` for existing tickets in the signed-in business and branch. Accept 1–100 distinct IDs; invalid IDs, duplicates and unknown query fields are rejected. Missing IDs are omitted: within the requested scope they have no visible Kitchen ticket. The lookup does not verify whether an omitted order exists. States are `queued`, `preparing` or `ready`; reads are current at query time, not a cross-request snapshot. No customer or order content is returned. This additive route uses existing staff admission and shared HTTP conventions.

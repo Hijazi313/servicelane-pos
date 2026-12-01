@@ -1,0 +1,31 @@
+# Kitchen screen
+
+Status: **closed under user-directed development walkthrough scope**; integration remains local. Authorized by the user for the agreed Kitchen workflow on 2026-12-01. After saving, the cashier can send the order directly from the confirmation or leave it unsent; saved-order details also retain the send action. Staff can browse the paginated queue, open preparation details and advance queued → preparing → ready. Ready remains in the queue; collection, cancellation, printing and automatic dispatch are outside this slice.
+
+The cashier retries the same order ID after an uncertain dispatch; the backend returns the existing ticket without resetting it. Kitchen reads a fresh ticket before a transition, submits its observed revision and refreshes after a conflict or uncertain result. Queue refresh starts a new fenced scan; cursors can expire after an API restart. Component quantities are per ordered unit and are multiplied by line quantity for preparation. No payment or completion is implied by ready. Shared session and CSRF transport apply; the backend remains authoritative. See the [Kitchen contract](../../../apps/api/src/modules/kitchen/docs/features/preparation/spec.md#rest-api-adoption--2026-10-25).
+
+At the earlier source handoff, the staff task for review was: save an order, send it from the confirmation (or leave it unsent), open it in Kitchen, read its choices and instructions, then mark it preparing and ready. Use the existing Cashier and Ant Design drawer patterns. Independent source review found feedback placement and cross-ticket mutation-state issues; these were corrected. A safe mocked browser target was unavailable, so rendered task, hierarchy, desktop/tablet layout, touch dimensions, text size, contrast, keyboard/focus, failure recovery and cashier tap count are all **unverified**. The [UI Definition of Done](../../../.agents/skills/frontend-development/references/ui-definition-of-done.md) and independent browser review remain pending. At that handoff, no physical-device, real API or database validation was claimed; see the later user-reported walkthrough below.
+
+Focused Kitchen API tests and web typecheck passed on Node 24.18.1, below the supported minimum. No deployment, database access or production action was performed. Incidents: none confirmed.
+
+## Saved-order status — 2026-12-01
+
+Saved-order pages request current Kitchen states for the displayed orders; unsent, queued, preparing and ready are distinct. Unknown or loading status is never shown as unsent. Staff refresh to see later changes; a confirmed sent order cannot be sent again from its details. An uncertain send remains safely retryable using the same order ID. Captured order contents remain immutable; Kitchen state changes independently. Cancellation and editing remain unsupported. Readable increasing order numbers are implemented; the user reports applying migration 0009 and seeing them in the development app.
+
+The bounded status lookup is additive and uses the current branch scope; no database migration is needed. Six focused Kitchen HTTP checks, three Kitchen client checks, API compilation and web typecheck passed on Node 24.18.1 (below the supported minimum); PostgreSQL lookup and independent browser and device review remain pending.
+
+Saved-order rows were rearranged with order and status grouped on the left and total and Open order on the right; the action moves below on narrow screens. A read-only inspection of the existing development browser showed the row layout with multiple statuses. Exact viewport, narrow layout, keyboard, touch and contrast remain unverified. Web typecheck passed on Node 24.18.1, below the supported minimum.
+
+## Readable order numbers — preparation record (historical)
+
+Cashier and Kitchen show the same increasing number; internal UUIDs remain for identity and retries. Existing orders receive numbers ordered by saved timestamp, with UUID breaking ties. Sequence gaps are possible. Migration 0009 also copies each number to its Kitchen ticket and fails if an existing ticket has no matching scoped order. It preserves existing snapshots. The new backend and frontend require the migration and must not be run against the old schema.
+
+At preparation, migration 0009 was generated offline and reviewed but had not been run. The user later reported applying it; the agent did not inspect the database. A safe activation requires exclusive application downtime, identification and read-only verification of the intended development database and its migration history, confirmed recovery arrangements, applying only the pending reviewed migration, then checking existing links and a new/replayed order. Stop on unexpected data, history or migration outcome. No database access is authorized by this record. Existing order or ticket snapshots close to the 1 MiB response limit may grow slightly when the number is returned.
+
+API compilation and web typecheck passed on Node 24.18.1 (below the supported minimum). Focused numbering/replay/projection tests and six web checks passed with in-memory data. The broader API run passed 32 of 33 checks; one older role-denial assertion conflicts with the later identity-only access decision. PostgreSQL, browser behavior and UI readiness remain unverified. Incidents: none confirmed for this work.
+
+## User acceptance and closeout — 2026-12-01
+
+The user reports applying the database migration, seeing readable order numbers, and completing the development journey from creating an order through sending it to the queue and marking it preparing and ready. The user directed closing this work on that basis. This is user-reported evidence; exact environment details, test data and independent database verification were not supplied.
+
+The user deferred the independent UI review, including keyboard and error-recovery checks, from this closeout. Touch, accessibility, device coverage, failure recovery, PostgreSQL pagination and performance remain unverified; this acceptance does not claim release readiness. Editing, cancellation, collection, payment and printing remain outside this increment. The branch remains local and unmerged; publication is separate. Incidents: none confirmed for this closeout.

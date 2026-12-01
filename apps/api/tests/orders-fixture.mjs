@@ -33,7 +33,7 @@ export function fixture() {
     updatePolicy: async (business, value, expected, tx) => { assert.equal(tx, active); if ((state.policies[business]?.revision ?? 0) !== expected) throw new OrdersError('STALE_ORDER_POLICY'); state.policies[business] = structuredClone(value); },
     replay: async (business, branch, key, tx) => { assert.equal(tx, active); return structuredClone(state.orders.find(row => row.business === business && row.branch === branch && row.key === key)?.order); },
     get: async (business, branch, id) => structuredClone(state.orders.find(row => row.business === business && row.branch === branch && row.order.snapshot.id === id)?.order.snapshot),
-    save: async (business, branch, key, order, tx) => { assert.equal(tx, active); state.orders.push({ business, branch, key, order: structuredClone(order) }); if (failSave) throw new Error('synthetic private driver detail'); },
+    save: async (business, branch, key, order, tx) => { assert.equal(tx, active); const snapshot = { ...order.snapshot, orderNumber: String(state.orders.length + 1) }; state.orders.push({ business, branch, key, order: structuredClone({ ...order, snapshot }) }); if (failSave) throw new Error('synthetic private driver detail'); return snapshot; },
   };
   const service = new OrdersService(access, menu, store, new OrderListCursor(Buffer.alloc(32, 42)));
   const item = definition({ kind: 'item', name: 'Synthetic meal', active: true, sized: false, variants: [{ name: 'Default', price: '12.34', active: true }], addOnGroups: [] }, 'PKR');

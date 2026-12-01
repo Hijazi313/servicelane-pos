@@ -50,6 +50,7 @@ export function HomeScreen() {
     <p className="eyebrow">WORKSPACE</p><Typography.Title level={2}>Welcome, {account?.displayName}</Typography.Title>
     <Typography.Paragraph type="secondary">Choose a task to continue.</Typography.Paragraph>
     <Button type="primary" onClick={() => void navigate({ to: '/cashier' })}>Cashier</Button>{' '}
+    <Button type="primary" onClick={() => void navigate({ to: '/kitchen' })}>Kitchen</Button>{' '}
     <Button type="primary" onClick={() => void navigate({ to: '/menu' })}>Manage menu</Button>{' '}
     <Button onClick={() => void signOut()} loading={pending}>Sign out</Button>
   </AccessLayout>;

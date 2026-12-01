@@ -19,3 +19,7 @@ export class TicketQueueQueryDto {
   @IsString() @MaxLength(1024)
   declare cursor?: string;
 }
+
+export class OrderStatusQueryDto {
+  @IsString() @MaxLength(3699) @Matches(/^[0-9a-f-]+(?:,[0-9a-f-]+)*$/i) declare orderIds: string;
+}

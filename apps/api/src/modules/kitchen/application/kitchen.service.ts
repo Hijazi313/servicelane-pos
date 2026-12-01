@@ -28,7 +28,7 @@ export class KitchenService {
       if (existing) return ticketView(existing);
       const preparation = await this.orders.get(scope, orderId);
       if (!preparation) throw new KitchenError('ORDER_NOT_FOUND');
-      const ticket: TicketRecord = { id: randomUUID(), orderId, capturedAt: preparation.capturedAt,
+      const ticket: TicketRecord = { id: randomUUID(), orderId, orderNumber: preparation.orderNumber, capturedAt: preparation.capturedAt,
         dispatchedAt: new Date().toISOString(), dispatchedBy: scope.actorId, state: 'queued', revision: 0, preparation };
       if (!ticketFits(ticket)) throw new KitchenError('TICKET_CAPACITY');
       return ticketView(await this.store.insert(scope.installation, ticket, scope.transaction));
@@ -52,6 +52,13 @@ export class KitchenService {
       if (!updated) throw new KitchenError('STALE_TICKET', { state: current.state, revision: current.revision });
       return ticketView(updated);
     });
+  }
+  async orderStatuses(value: string, scope: KitchenScope) {
+    const ids = value.split(',');
+    if (ids.length < 1 || ids.length > 100) throw new KitchenError('INVALID_KITCHEN_INPUT');
+    const normalized = ids.map(identifier);
+    if (new Set(normalized).size !== normalized.length) throw new KitchenError('INVALID_KITCHEN_INPUT');
+    return this.store.statuses(scope, normalized);
   }
   async list(proof: Proof, value: unknown, verified?: KitchenScope): Promise<{ tickets: TicketSummary[]; nextCursor?: string }> {
     const request = queueRequest(value), scope = verified ?? await this.context(proof);

@@ -1,6 +1,6 @@
 # Cashier order capture
 
-Status: **active** — source implementation authorized on 2026-11-21. The user approved the scope below and focused local checks; database access, deployment and production actions require separate authorization. The user will provide the practical walkthrough; implementation and acceptance are separate.
+Status: **closed under user-directed development walkthrough scope** — source implementation authorized on 2026-11-21. The user approved the scope below and focused local checks; database access, deployment and production actions require separate authorization. The user will provide the practical walkthrough; implementation and acceptance are separate.
 
 ## Outcome and phase P0
 
@@ -71,3 +71,7 @@ The user requested separating workflow logic from presentation. The cashier scre
 Focused simulated-DOM workflow check passed for an uncertain save followed by replay of the exact request and retry identity; web typecheck passed. Both used Node 24.18.1, below the supported minimum. Browser and independent UI readiness remain pending; no database or production action was performed. Incidents: none confirmed in this refactor.
 
 Cashier's active-menu consumer imports offering validation from Menu's explicit [public interface](../../../apps/web/src/features/menu/public.ts). The focused Menu client checks and web typecheck passed on Node 24.18.1; this boundary cleanup did not change API behavior.
+
+## User-directed journey closeout — 2026-12-01
+
+The user reports creating an order and completing the send-to-Kitchen, preparing and ready journey, and directed closing this work. This acceptance is limited to the reported walkthrough; the user deferred independent UI review, including keyboard and error recovery. The earlier unverified browser/device and pagination/performance limits remain. See [Kitchen closeout](kitchen-screen.md#user-acceptance-and-closeout--2026-12-01). Incidents: none confirmed for this closeout.

@@ -1,10 +1,12 @@
 # Global phase tracker
 
-Last reconciled: 2026-11-01 against the linked records in this checkout. Other chats and unmerged worktrees are unconfirmed; reconcile them before relying on their status.
+Last reconciled for cashier and Kitchen closeout: 2026-12-01 against the linked records in this checkout. Other chats and unmerged worktrees are unconfirmed; reconcile them before relying on their status.
 
 ## Current priorities and integration
 
-- **Cashier frontend (2026-11-21):** [order capture and saved-order browsing](frontend/cashier-order-capture.md) are implemented in source and under redesign review. User acceptance and independent UI readiness remain pending; PostgreSQL pagination and large-history performance remain unverified.
+- **Kitchen screen (2026-12-01):** [closed under the user-reported development walkthrough](frontend/kitchen-screen.md#user-acceptance-and-closeout--2026-12-01); independent UI and recovery checks deferred, local branch unmerged.
+
+- **Cashier frontend (2026-12-01):** [order capture](frontend/cashier-order-capture.md#user-directed-journey-closeout--2026-12-01) is closed under the reported journey walkthrough; independent UI and recovery checks are deferred. PostgreSQL pagination and large-history performance remain unverified.
 - **Identity and API performance (2026-12-01):** the user accepted the observed development speed and directed integration. [PR #41](https://github.com/Hijazi313/servicelane-pos/pull/41) merged to `main`; [identity/session behavior and verification limits](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification) remain relevant to subsequent work.
 - **Frontend (2026-11-21):** initial Menu is accepted and closed under the [recorded walkthrough scope](frontend/initial-menu-setup.md#acceptance-and-closeout--2026-11-21); source was merged through [PR #29](https://github.com/Hijazi313/servicelane-pos/pull/29). [Performance](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) and broader access acceptance remain open.
 - **Menu drawer follow-up (2026-11-21):** [PR #36](https://github.com/Hijazi313/servicelane-pos/pull/36) improves drawer actions and responsive field layout. The user reports it works well at desktop and tablet widths and that the independent UI review is complete. Exact viewports and the evidence for full keyboard and recovery checks were not provided.
@@ -28,7 +30,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
-| Cashier order capture | Source on `main`; no active checkout assignment | Unassigned | Review and user acceptance remain pending | [Cashier capture](frontend/cashier-order-capture.md) |
+| Kitchen screen integration | `codex/kitchen-screen`; primary checkout | Primary agent | Accepted locally; publication not authorized | [Kitchen screen](frontend/kitchen-screen.md) |
 
 ## Historical records
 
