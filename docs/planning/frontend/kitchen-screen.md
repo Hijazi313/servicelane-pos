@@ -10,8 +10,16 @@ Focused Kitchen API tests and web typecheck passed on Node 24.18.1, below the su
 
 ## Saved-order status — 2026-12-01
 
-Saved-order pages request current Kitchen states for the displayed orders; unsent, queued, preparing and ready are distinct. Unknown or loading status is never shown as unsent. Staff refresh to see later changes; a confirmed sent order cannot be sent again from its details. An uncertain send remains safely retryable using the same order ID. Captured order contents remain immutable; Kitchen state changes independently. Cancellation and editing remain unsupported. Readable increasing order numbers were agreed but remain unimplemented.
+Saved-order pages request current Kitchen states for the displayed orders; unsent, queued, preparing and ready are distinct. Unknown or loading status is never shown as unsent. Staff refresh to see later changes; a confirmed sent order cannot be sent again from its details. An uncertain send remains safely retryable using the same order ID. Captured order contents remain immutable; Kitchen state changes independently. Cancellation and editing remain unsupported. Readable increasing order numbers are implemented in source but require unexecuted migration 0009 before use.
 
 The bounded status lookup is additive and uses the current branch scope; no database migration is needed. Six focused Kitchen HTTP checks, three Kitchen client checks, API compilation and web typecheck passed on Node 24.18.1 (below the supported minimum); PostgreSQL lookup and independent browser and device review remain pending.
 
 Saved-order rows were rearranged with order and status grouped on the left and total and Open order on the right; the action moves below on narrow screens. A read-only inspection of the existing development browser showed the row layout with multiple statuses. Exact viewport, narrow layout, keyboard, touch and contrast remain unverified. Web typecheck passed on Node 24.18.1, below the supported minimum.
+
+## Readable order numbers — activation pending
+
+Cashier and Kitchen show the same increasing number; internal UUIDs remain for identity and retries. Existing orders receive numbers ordered by saved timestamp, with UUID breaking ties. Sequence gaps are possible. Migration 0009 also copies each number to its Kitchen ticket and fails if an existing ticket has no matching scoped order. It preserves existing snapshots. The new backend and frontend require the migration and must not be run against the old schema.
+
+Migration 0009 was generated offline and reviewed, but has not been run. A safe activation requires exclusive application downtime, identification and read-only verification of the intended development database and its migration history, confirmed recovery arrangements, applying only the pending reviewed migration, then checking existing links and a new/replayed order. Stop on unexpected data, history or migration outcome. No database access is authorized by this record. Existing order or ticket snapshots close to the 1 MiB response limit may grow slightly when the number is returned.
+
+API compilation and web typecheck passed on Node 24.18.1 (below the supported minimum). Focused numbering/replay/projection tests and six web checks passed with in-memory data. The broader API run passed 32 of 33 checks; one older role-denial assertion conflicts with the later identity-only access decision. PostgreSQL, browser behavior and UI readiness remain unverified. Incidents: none confirmed for this work.

@@ -17,6 +17,7 @@ test('Orders preparation uses authorized transaction and explicitly strips all n
     assert.equal(id, saved.id); assert.ok(transaction); calls++; return structuredClone(saved);
   } });
   const result = await h.access.runAuthorized(h.proof, 'staff', scope => reader.get(scope, saved.id));
+  assert.equal(result.orderNumber, saved.orderNumber);
   assert.equal(calls, 1); assert.equal(result.lines[0].quantity * result.lines[0].components[0].quantity, 6);
   assert.deepEqual(result.lines[0].addOns, [{ id: 'extra', name: 'Extra' }]);
   assert.deepEqual(result.lines[0].choices, [{ groupId: 'group', optionId: 'choice', name: 'Choice' }]);

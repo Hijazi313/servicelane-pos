@@ -30,7 +30,7 @@ export function fixture() {
     statuses: async (scope, ids) => records.filter(row => scoped(row, scope) && ids.includes(row.ticket.orderId)).map(row => ({ orderId: row.ticket.orderId, state: row.ticket.state })),
     maximum: async scope => records.filter(row => scoped(row, scope)).at(-1)?.position ?? '0',
     page: async (scope, after, fence, limit) => records.filter(row => scoped(row, scope) && BigInt(row.position) > BigInt(after) && BigInt(row.position) <= BigInt(fence)).slice(0, limit).map(row => ({ position: row.position, summary: {
-      id: row.ticket.id, orderId: row.ticket.orderId, capturedAt: row.ticket.capturedAt, dispatchedAt: row.ticket.dispatchedAt, state: row.ticket.state, revision: row.ticket.revision,
+      id: row.ticket.id, orderId: row.ticket.orderId, orderNumber: row.ticket.orderNumber, capturedAt: row.ticket.capturedAt, dispatchedAt: row.ticket.dispatchedAt, state: row.ticket.state, revision: row.ticket.revision,
     } })),
   };
   const originalGet = h.store.get;

@@ -15,7 +15,7 @@ export interface CaptureOrderRequest {
   instructions?: string;
 }
 export interface OrderSummary {
-  id: string; createdAt: string; state: 'captured'; fulfillment: 'takeaway';
+  orderNumber: string; id: string; createdAt: string; state: 'captured'; fulfillment: 'takeaway';
   currencyCode: string; scale: number; totalMinor: string;
 }
 export interface OrderSnapshot extends OrderSummary {
@@ -43,7 +43,7 @@ function optionalString(value: unknown): boolean { return value === undefined ||
 function amount(value: unknown): value is string { return typeof value === 'string' && /^(0|[1-9][0-9]{0,23})$/.test(value); }
 function integer(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0; }
 function summary(value: unknown): value is OrderSummary {
-  return record(value) && typeof value.id === 'string' && typeof value.createdAt === 'string' &&
+  return record(value) && typeof value.orderNumber === 'string' && /^[1-9][0-9]*$/.test(value.orderNumber) && typeof value.id === 'string' && typeof value.createdAt === 'string' &&
     value.state === 'captured' && value.fulfillment === 'takeaway' && typeof value.currencyCode === 'string' &&
     integer(value.scale) && value.scale <= 4 && amount(value.totalMinor);
 }

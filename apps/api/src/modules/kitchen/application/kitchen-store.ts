@@ -3,7 +3,7 @@ import type { OrderPreparation } from '../../orders/public.js';
 import type { TicketState } from '../domain/preparation.js';
 export interface KitchenScope { businessId: string; branchId: string }
 export interface TicketSummary {
-  id: string; orderId: string; capturedAt: string; dispatchedAt: string; state: TicketState; revision: number;
+  id: string; orderId: string; orderNumber: string; capturedAt: string; dispatchedAt: string; state: TicketState; revision: number;
 }
 export interface TicketView extends TicketSummary {
   preparation: OrderPreparation; preparingAt?: string; readyAt?: string;
@@ -22,7 +22,7 @@ export abstract class KitchenStore {
   abstract page(scope: KitchenScope, after: string, fence: string, limit: number): Promise<QueueEntry[]>;
 }
 export function ticketView(ticket: TicketRecord): TicketView {
-  return { id: ticket.id, orderId: ticket.orderId, capturedAt: ticket.capturedAt, dispatchedAt: ticket.dispatchedAt,
+  return { id: ticket.id, orderId: ticket.orderId, orderNumber: ticket.orderNumber, capturedAt: ticket.capturedAt, dispatchedAt: ticket.dispatchedAt,
     state: ticket.state, revision: ticket.revision, preparation: ticket.preparation,
     ...(ticket.preparingAt ? { preparingAt: ticket.preparingAt } : {}), ...(ticket.readyAt ? { readyAt: ticket.readyAt } : {}) };
 }

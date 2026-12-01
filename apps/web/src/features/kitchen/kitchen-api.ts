@@ -1,13 +1,13 @@
 import { request, write } from '../../shared/api/http-client.ts';
 
-export interface TicketSummary { id: string; orderId: string; capturedAt: string; dispatchedAt: string; state: 'queued' | 'preparing' | 'ready'; revision: number }
+export interface TicketSummary { orderNumber: string; id: string; orderId: string; capturedAt: string; dispatchedAt: string; state: 'queued' | 'preparing' | 'ready'; revision: number }
 export interface Ticket extends TicketSummary {
   preparation: { instructions?: string; lines: { position: number; quantity: number; name: string; instructions?: string; components: { itemName: string; variantName: string; quantity: number }[]; addOns: { name: string }[]; choices: { name: string }[] }[] };
 }
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function optionalString(value: unknown): boolean { return value === undefined || typeof value === 'string'; }
 function summary(value: unknown): value is TicketSummary {
-  return record(value) && typeof value.id === 'string' && typeof value.orderId === 'string' && typeof value.capturedAt === 'string' && typeof value.dispatchedAt === 'string' &&
+  return record(value) && typeof value.orderNumber === 'string' && /^[1-9][0-9]*$/.test(value.orderNumber) && typeof value.id === 'string' && typeof value.orderId === 'string' && typeof value.capturedAt === 'string' && typeof value.dispatchedAt === 'string' &&
     (value.state === 'queued' || value.state === 'preparing' || value.state === 'ready') && Number.isSafeInteger(value.revision) && typeof value.revision === 'number' && value.revision >= 0;
 }
 function ticket(value: unknown): value is Ticket {

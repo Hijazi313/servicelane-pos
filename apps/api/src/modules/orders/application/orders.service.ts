@@ -38,12 +38,11 @@ export class OrdersService {
         const amount = BigInt(unit.unitMinor) * BigInt(line.quantity); total += amount;
         return { selection: line.selection, quantity: line.quantity, ...(line.instructions ? { instructions: line.instructions } : {}), unit, lineMinor: checkedAmount(amount) };
       });
-      const snapshot: OrderSnapshot = { id: randomUUID(), createdAt: new Date().toISOString(), state: 'captured', fulfillment: 'takeaway', amountKind: 'merchandise',
+      const snapshot: Omit<OrderSnapshot, 'orderNumber'> = { id: randomUUID(), createdAt: new Date().toISOString(), state: 'captured', fulfillment: 'takeaway', amountKind: 'merchandise',
         currencyCode: first.currencyCode, scale: first.scale, totalMinor: checkedAmount(total), policy,
         ...(request.customer ? { customer: request.customer } : {}), ...(request.instructions ? { instructions: request.instructions } : {}), lines };
-      if (!snapshotFits(snapshot)) throw new OrdersError('ORDER_RESPONSE_CAPACITY');
-      await this.store.save(businessId, branchId, key, { snapshot, request }, scope.transaction);
-      return snapshot;
+      if (!snapshotFits({ ...snapshot, orderNumber: '9223372036854775807' })) throw new OrdersError('ORDER_RESPONSE_CAPACITY');
+      return this.store.save(businessId, branchId, key, { snapshot, request }, scope.transaction);
     });
   }
   private async context(proof: Proof) {

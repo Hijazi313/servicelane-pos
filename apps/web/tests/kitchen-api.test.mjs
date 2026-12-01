@@ -4,7 +4,7 @@ import { advanceTicket, dispatchOrder, listTickets } from '../src/features/kitch
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
-const ticket = { id: 'ticket', orderId: 'order', capturedAt: '2026-12-01', dispatchedAt: '2026-12-01', state: 'queued', revision: 0, preparation: { lines: [{ position: 0, quantity: 2, name: 'Meal', components: [{ itemName: 'Item', variantName: 'Large', quantity: 1 }], addOns: [], choices: [] }] } };
+const ticket = { orderNumber: '1', id: 'ticket', orderId: 'order', capturedAt: '2026-12-01', dispatchedAt: '2026-12-01', state: 'queued', revision: 0, preparation: { lines: [{ position: 0, quantity: 2, name: 'Meal', components: [{ itemName: 'Item', variantName: 'Large', quantity: 1 }], addOns: [], choices: [] }] } };
 
 test('dispatch and transition use the order identity and observed revision', async () => {
   const writes = [];

@@ -3,7 +3,7 @@ import type { AuthorizedScope } from '../../authentication/public.js';
 import { OrderStore } from './order-store.js';
 
 export interface OrderPreparation {
-  orderId: string;
+  orderId: string; orderNumber: string;
   capturedAt: string;
   fulfillment: 'takeaway';
   instructions?: string;
@@ -28,7 +28,7 @@ export class OrderPreparationService {
       throw new Error('Order preparation unavailable');
     }
     return {
-      orderId: snapshot.id, capturedAt: snapshot.createdAt, fulfillment: snapshot.fulfillment,
+      orderId: snapshot.id, orderNumber: snapshot.orderNumber, capturedAt: snapshot.createdAt, fulfillment: snapshot.fulfillment,
       ...(snapshot.instructions ? { instructions: snapshot.instructions } : {}),
       lines: snapshot.lines.map((line, position) => {
         if (!Number.isSafeInteger(line.quantity) || line.quantity < 1 || !line.unit.name || !line.unit.components.length) {

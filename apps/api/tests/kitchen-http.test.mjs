@@ -45,7 +45,7 @@ test('Kitchen HTTP dispatch/read/summary/state, access boundary and safe conflic
     h.state().account.role = 'staff';
     const order = await h.service.create(h.proof, h.body({ customer: { name: 'SyntheticPrivateGuest' }, instructions: 'Pack separately' }));
     const response = await h.request('POST', '', { orderId: order.id }); assert.equal(response.statusCode, 201); assert.equal(response.headers['cache-control'], 'no-store');
-    const ticket = response.json().data; assert.equal(response.headers.location, `/api/v1/kitchen/tickets/${ticket.id}`);
+    const ticket = response.json().data; assert.equal(ticket.orderNumber, order.orderNumber); assert.equal(response.headers.location, `/api/v1/kitchen/tickets/${ticket.id}`);
     assert.equal(response.json().meta.requestId, response.headers['x-request-id']); assert.doesNotMatch(response.body, /SyntheticPrivateGuest|surcharge|totalMinor|dispatchedBy/);
     assert.deepEqual((await h.request('GET', '/' + ticket.id)).json().data, ticket);
     assert.equal((await h.request('GET', '?limit=1')).json().data[0].id, ticket.id);

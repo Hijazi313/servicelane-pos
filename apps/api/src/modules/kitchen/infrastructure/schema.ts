@@ -1,10 +1,11 @@
 import { sql } from 'drizzle-orm';
-import { bigserial, check, integer, jsonb, pgTable, unique, uuid, varchar } from 'drizzle-orm/pg-core';
+import { bigint, bigserial, check, integer, jsonb, pgTable, unique, uuid, varchar } from 'drizzle-orm/pg-core';
 import type { OrderPreparation } from '../../orders/public.js';
 import type { TicketState } from '../domain/preparation.js';
 export const kitchenTickets = pgTable('kitchen_tickets', {
   id: uuid('id').primaryKey(), businessId: uuid('business_id').notNull(), branchId: uuid('branch_id').notNull(), orderId: uuid('order_id').notNull(),
-  position: bigserial('position', { mode: 'bigint' }).notNull(), preparation: jsonb('preparation').$type<OrderPreparation>().notNull(),
+  orderNumber: bigint('order_number', { mode: 'bigint' }).notNull(),
+  position: bigserial('position', { mode: 'bigint' }).notNull(), preparation: jsonb('preparation').$type<Omit<OrderPreparation, 'orderNumber'>>().notNull(),
   state: varchar('state', { length: 16 }).$type<TicketState>().notNull(), revision: integer('revision').notNull(),
   dispatchedAt: varchar('dispatched_at', { length: 24 }).notNull(), dispatchedBy: uuid('dispatched_by').notNull(),
   preparingAt: varchar('preparing_at', { length: 24 }), preparingBy: uuid('preparing_by'),

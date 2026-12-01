@@ -64,6 +64,13 @@
       "when": 1796067717233,
       "tag": "0008_striped_living_tribunal",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796139742147,
+      "tag": "0009_abnormal_cable",
+      "breakpoints": true
     }
   ]
 }

@@ -16,3 +16,6 @@ Only KitchenModule is exported for composition; no Kitchen application provider 
 ## REST API adoption
 
 All four ticket routes adopted [REST API skill v0.4.0](../../../../../../.agents/skills/rest-api-contracts/SKILL.md) on **2026-10-25**. See the [contract](features/preparation/spec.md#rest-api-adoption--2026-10-25) for behavior and compatibility, and the [adoption record](features/preparation/phase-tracker.md#rest-api-adoption-result--2026-10-25) for the exact baseline, verification and limits. Reassess affected routes when the skill or convention changes.
+
+
+Readable order number source: ticket details and summaries include the originating `orderNumber`. Migration 0009 copies it to existing tickets without changing preparation JSON; this is unexecuted and unverified on PostgreSQL.

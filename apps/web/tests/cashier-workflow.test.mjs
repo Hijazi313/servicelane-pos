@@ -19,7 +19,7 @@ test('an uncertain save keeps the exact retry identity and draft until replay su
     if (url.endsWith('/orders') && options?.method === 'POST') {
       requests.push(JSON.parse(options.body));
       if (requests.length === 1) throw new Error('connection lost');
-      return Response.json({ data: { id: 'saved', createdAt: '2026-01-01T00:00:00Z', state: 'captured', fulfillment: 'takeaway', currencyCode: 'PKR', scale: 2, totalMinor: '100', lines: [{ quantity: 1, lineMinor: '100', unit: { name: 'Item', unitMinor: '100', components: [], addOns: [], choices: [] } }] } });
+      return Response.json({ data: { orderNumber: '1', id: 'saved', createdAt: '2026-01-01T00:00:00Z', state: 'captured', fulfillment: 'takeaway', currencyCode: 'PKR', scale: 2, totalMinor: '100', lines: [{ quantity: 1, lineMinor: '100', unit: { name: 'Item', unitMinor: '100', components: [], addOns: [], choices: [] } }] } });
     }
     throw new Error('Unexpected request');
   };

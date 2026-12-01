@@ -29,3 +29,7 @@ HTTP inputs now use CreateOrderDto through Nest ValidationPipe/class-validator/c
 | Immutable captured financial projection | [OrderFinancialService via public.ts](../public.ts) | Return exact merchandise amounts and captured composition to Billing | Caller supplies trusted scoped active transaction; validates captured supported currency/scale, line multiplication and total; no customer/instructions/retry/policy/surcharges; no Menu re-resolution, Kitchen dependency or foreign persistence export |
 
 Focused BP-01 offline projection checks cover allowlisting and corrupt monetary history. Accepted Orders/Kitchen work was not rerun; BP-02 scoped financial reads and unchanged captured-row digests passed on one disposable target; accepted Orders capture suites were not rerun.
+
+## Readable order numbers — source pending migration
+
+A new `orderNumber` decimal string is returned with order capture, read and listing. It is assigned once by a database sequence and returned unchanged on replay. Numbers increase per installation and can have gaps; they do not reset daily. Migration 0009 assigns existing orders in capture-time order, using UUID as a tie-breaker, without changing captured JSON. The migration is prepared and unexecuted; PostgreSQL backfill, concurrency and recovery are unverified. Backend and frontend require the migration and must be activated together.

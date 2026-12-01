@@ -119,3 +119,13 @@ test('replay normalizes UUID/set/property order and optional blanks without anot
   again.lines[0].selection = { choices: [], addOnIds: options.map(row => row.id.toUpperCase()).reverse(), offeringId: item.id.toUpperCase() };
   assert.deepEqual(await h.service.create(h.proof, again), first); assert.equal(h.reads(), 1);
 });
+
+test('order numbers increase and remain stable on replay and preparation', async () => {
+  const h = fixture(); const body = h.body();
+  const first = await h.service.create(h.proof, body);
+  const replay = await h.service.create(h.proof, body);
+  const second = await h.service.create(h.proof, h.body());
+  assert.equal(first.orderNumber, '1'); assert.equal(replay.orderNumber, first.orderNumber);
+  assert.equal(second.orderNumber, '2');
+  assert.equal((await h.service.get(h.proof, first.id)).orderNumber, first.orderNumber);
+});
