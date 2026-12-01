@@ -5,6 +5,7 @@ Last reconciled: 2026-11-01 against the linked records in this checkout. Other c
 ## Current priorities and integration
 
 - **Cashier frontend (2026-11-21):** [order capture and saved-order browsing](frontend/cashier-order-capture.md) are implemented in source and under redesign review. User acceptance and independent UI readiness remain pending; PostgreSQL pagination and large-history performance remain unverified.
+- **Identity and API performance (2026-12-01):** the user accepted the observed development speed and directed integration. [PR #41](https://github.com/Hijazi313/servicelane-pos/pull/41) merged to `main`; [identity/session behavior and verification limits](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification) remain relevant to subsequent work.
 - **Frontend (2026-11-21):** initial Menu is accepted and closed under the [recorded walkthrough scope](frontend/initial-menu-setup.md#acceptance-and-closeout--2026-11-21); source was merged through [PR #29](https://github.com/Hijazi313/servicelane-pos/pull/29). [Performance](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) and broader access acceptance remain open.
 - **Menu drawer follow-up (2026-11-21):** [PR #36](https://github.com/Hijazi313/servicelane-pos/pull/36) improves drawer actions and responsive field layout. The user reports it works well at desktop and tablet widths and that the independent UI review is complete. Exact viewports and the evidence for full keyboard and recovery checks were not provided.
 - **Menu choice grouping (2026-11-21):** The user accepted the grouping and action placement visually. Web typecheck passed on Node 24.18.1 (below the supported minimum); local browser checks covered an add-on group, discard confirmation and included-item action placement without saving. Exact review conditions, full keyboard and independent browser audit remain unverified. Contracts and recovery behavior are unchanged. Incidents: none confirmed.
@@ -28,7 +29,6 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
 | Cashier order capture | Source on `main`; no active checkout assignment | Unassigned | Review and user acceptance remain pending | [Cashier capture](frontend/cashier-order-capture.md) |
-| Identity and API performance closeout | `codex/menu-performance-investigation`, same checkout | Primary agent | User accepted development speed and authorized integration to `main`; prior Orders and session-setting commits are included, with inactivity settings superseded | [Identity/session behavior](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification), [performance evidence](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) |
 
 ## Historical records
 
