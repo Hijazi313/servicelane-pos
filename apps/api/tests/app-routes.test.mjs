@@ -17,8 +17,9 @@ test('AppModule dispatches Billing and Cashier requests through their controller
     createHttpAdapter({ trustedProxies: ['127.0.0.1'], bodyLimit: 16_384 }, () => {}),
     { logger: false, abortOnError: false });
   try {
-    const access = mock.method(app.get(AccessService), 'authorize', async () => {});
-    const settings = mock.method(app.get(AccessService), 'sessionSettings', async () => ({ idleMinutes: 30 }));
+    const access = mock.method(app.get(AccessService), 'identify', async () => ({
+      actorId: 'synthetic-staff', actorRole: 'staff', installation: { businessId: 'synthetic-business', branchId: 'synthetic-branch' },
+    }));
     const billing = mock.method(app.get(BillingService), 'getPolicy', async () => ({ configured: false }));
     const drawers = mock.method(app.get(DrawerService), 'listDrawers', async () => []);
     await app.init();
@@ -27,14 +28,12 @@ test('AppModule dispatches Billing and Cashier requests through their controller
     for (const [url, expected] of [
       ['/api/v1/billing/policy', { configured: false }],
       ['/api/v1/cash-drawers', []],
-      ['/api/v1/business/session-settings', { idleMinutes: 30 }],
     ]) {
       const response = await app.inject({ method: 'GET', url, headers });
       assert.equal(response.statusCode, 200, response.body);
       assert.deepEqual(response.json().data, expected);
     }
-    assert.equal(access.mock.calls.length, 3);
-    assert.equal(settings.mock.calls.length, 1);
+    assert.equal(access.mock.calls.length, 2);
     assert.equal(billing.mock.calls.length, 1);
     assert.equal(drawers.mock.calls.length, 1);
   } finally {

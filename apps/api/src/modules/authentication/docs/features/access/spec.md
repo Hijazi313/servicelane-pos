@@ -4,6 +4,12 @@ Status: BA-D01–06 and the BA-02 review design approved on 2026-10-12. BA-02 so
 Ownership: Authentication/Access module. Progress: [phase-tracker.md](../../../../../../../../docs/planning/business-access/phase-tracker.md).
 Dependency: [Business/Branch specification](../../../../business/docs/features/foundation/spec.md).
 
+**Session simplification — 2026-12-01:** The user removed inactivity sign-out and its settings routes/screen; sessions expire after 12 hours or revocation. Active identity reads no longer update activity or use the access transaction/lock. Business writes still use their transaction and lock for atomicity. Reads can finish after a concurrent revocation if they read the session first. Previously idle-expired sessions that remain stored and are not revoked can become valid again until their 12-hour maximum; no database cleanup was authorized. The existing database column and old authorization implementation remain; no migration or database change was made. Earlier inactivity-setting behavior below is historical.
+
+**Identity-only source change — 2026-12-01:** The user directed keeping sign-in for staff identity while deferring general role and branch-grant authorization. The HTTP boundary and active business operations now check signed-in identity; session validity, active account, CSRF, origin and installation scoping remain. The prior authorization implementation is retained for later use. Cash-drawer custody and administrator recovery rules remain pending a separate cash-handling decision. Earlier role/grant claims below describe the previously accepted behavior, not the new source behavior. The user accepted the current development phase and reported speed acceptable; focused offline checks passed, while PostgreSQL identity-read and broader browser/recovery verification remain pending.
+
+Focused offline checks passed for Menu (8), Orders/Kitchen HTTP (12), Billing HTTP (3), Access and identity/transaction behavior (54), and cashier HTTP/service (1); API architecture scan and web typecheck passed. The session-route unit check does not verify changed navigation in a browser. No database migration, write or performance measurement was performed for this change.
+
 ## Outcome and provenance
 
 Restaurant administrators provision and control staff accounts; staff log in locally and perform only authorized actions for the installation's business and permitted branch. Internet loss does not introduce a mandatory cloud login dependency.

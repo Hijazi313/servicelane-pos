@@ -15,7 +15,7 @@ export class BusinessDisplayController {
   read(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto): Promise<DisplayView> {
     return this.display.read(proof(request), staffReadContext(request));
   }
-  @Put() @AccessEntry('administrator') @HttpContract()
+  @Put() @AccessEntry('staff') @HttpContract()
   update(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto,
     @Body(new DtoValidationPipe()) body: DisplayReplacementDto): Promise<DisplayView> {
     return this.display.update(proof(request), body);

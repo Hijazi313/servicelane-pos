@@ -1,5 +1,7 @@
 # Menu capability index
 
+Identity-only source change: signed-in staff may maintain and inspect definitions; administrator-only descriptions below are historical. Session/CSRF and business scope remain.
+
 Source capabilities have focused offline and bounded PostgreSQL evidence; migration 0003 is applied on the authorized disposable test target. MN-01 was explicitly user-accepted on 2026-10-19 under the recorded backend development limits; [PR #9](https://github.com/Hijazi313/servicelane-pos/pull/9) is merged as `b09770e`.
 
 | Capability | Public entry point | Purpose | Important constraints |

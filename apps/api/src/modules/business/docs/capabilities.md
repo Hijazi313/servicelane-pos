@@ -1,5 +1,9 @@
 # Business capability index
 
+The stored inactivity-policy column is unused by the active identity flow; its settings routes were removed. The historical storage entry below does not imply current inactivity enforcement.
+
+Identity-only source change: signed-in staff may update display and session settings; administrator-only descriptions below are historical.
+
 | Capability | Public entry point | Purpose | Important constraints |
 | --- | --- | --- | --- |
 | Initial business creation | [BusinessService via public.ts](../public.ts) | Create business, initial branch and binding | Operator bootstrap only; caller supplies active opaque transaction after bootstrap lock; rejects existing business data; staging provisioning/rollback/concurrency verified; no production claim |

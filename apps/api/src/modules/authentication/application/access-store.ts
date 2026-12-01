@@ -33,8 +33,9 @@ export interface AccessUnit {
   deleteLimit(kind: Limit['kind'], key: string): Promise<void>;
   countLimits(kind: Limit['kind']): Promise<number>;
   event(event: SecurityEvent, now: Date): Promise<void>;
-  cleanup(now: Date, businessId: string, idleMinutes: number | null): Promise<void>;
+  cleanup(now: Date): Promise<void>;
 }
 export abstract class AccessStore {
   abstract run<T>(work: (unit: AccessUnit) => Promise<T>): Promise<T>;
+  abstract readIdentity(digest: string): Promise<{ session: Session; account: Account } | undefined>;
 }

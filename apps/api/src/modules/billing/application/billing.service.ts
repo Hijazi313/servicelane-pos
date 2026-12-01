@@ -17,7 +17,7 @@ export class BillingService {
     private readonly cashier: CashierSettlementService) {}
 
   private async context(proof: Proof): Promise<BillingScope> {
-    const context = await this.access.me(proof, true);
+    const context = (await this.access.identify(proof)).installation;
     if (!('business' in context)) throw new BillingError('BILLING_UNAVAILABLE');
     return { businessId: context.businessId, branchId: context.branchId };
   }
@@ -26,7 +26,7 @@ export class BillingService {
   }
   async replacePolicy(proof: Proof, input: unknown): Promise<PolicyView> {
     const replacement = normalizePolicyReplacement(input);
-    return this.access.runAuthorized(proof, 'administrator', async scope => {
+    return this.access.runIdentified(proof, async scope => {
       const current = await this.store.policy(scope.installation, scope.transaction) ?? initialPolicy();
       if (replacement.expectedRevision !== current.revision) throw new BillingError('STALE_BILLING_POLICY', { revision: current.revision });
       const next = { ...replacement.policy, revision: current.revision };
@@ -60,14 +60,14 @@ export class BillingService {
   }
   async assess(proof: Proof, input: unknown): Promise<AssessmentView> {
     const request = normalizeAssessment(input);
-    return this.access.runAuthorized(proof, 'staff', async scope => {
+    return this.access.runIdentified(proof, async scope => {
       if (await this.store.forOrder(scope.installation, request.orderId, scope.transaction)) throw new BillingError('ORDER_ALREADY_SETTLED');
       return this.assessment(scope, request.orderId, request.optionalChargeIds);
     });
   }
   async settle(proof: Proof, input: unknown): Promise<BillView> {
     const request = normalizeSettlement(input);
-    return this.access.runAuthorized(proof, 'staff', async scope => {
+    return this.access.runIdentified(proof, async scope => {
       const existing = await this.store.forRetry(scope.installation, request.retryKey, scope.transaction);
       if (existing) {
         if (canonical(existing.request) !== canonical(request)) throw new BillingError('SETTLEMENT_RETRY_CONFLICT');

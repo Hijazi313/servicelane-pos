@@ -1,5 +1,7 @@
 # Billing capability index
 
+Identity-only source change: signed-in staff may update policy and display settings; administrator-only descriptions below are historical. Cash-drawer custody remains in force.
+
 BP-01 isolated implementation plus BP-02 bounded PostgreSQL verification; user-accepted/closed on 2026-10-27 under the recorded scope and limitations. `BillingModule` is imported by AppModule; no sample policy is installed and operational release remains separate. [Evidence and limits](features/settlement/phase-tracker.md#bp-01-delivery-evidence--2026-10-26).
 
 | Capability | Public entry point | Purpose | Constraints |

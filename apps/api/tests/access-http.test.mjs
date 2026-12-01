@@ -27,8 +27,9 @@ async function harness() {
     logout: async () => {},
     me: async proof => { await stub.authorize(proof, false, false); return { account }; },
     cashierReadContext: async (proof, admin) => { await stub.authorize(proof, admin, false); return { installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 30 }, actorId: account.id, actorRole: account.role }; },
+    identify: async (proof, restricted) => { await stub.authorize(proof, false, restricted ?? false); return { installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 30 }, actorId: account.id, actorRole: account.role, account }; },
     changePassword: async () => result,
-    list: async proof => { await stub.authorize(proof, true, false); return [account]; },
+    list: async proof => { await stub.authorize(proof, false, false); return [account]; },
     sessionSettings: async () => ({ idleMinutes: 30 }),
     updateSessionSettings: async (_proof, value) => value,
   };
@@ -56,27 +57,18 @@ async function harness() {
   return { app, request, stub, calls, database };
 }
 
-test('session settings HTTP route validates enabled and disabled values and requires administrator admission', async () => {
+test('inactivity settings routes are no longer exposed', async () => {
   const h = await harness();
   try {
-    const request = payload => h.request({ method: 'PUT', url: '/api/v1/business/session-settings', payload });
-    assert.equal((await h.request({ method: 'GET', url: '/api/v1/business/session-settings' })).json().data.idleMinutes, 30);
-    for (const idleMinutes of [1, 720, null]) {
-      const response = await request({ idleMinutes });
-      assert.equal(response.statusCode, 200); assert.equal(response.json().data.idleMinutes, idleMinutes);
-    }
-    for (const payload of [{}, { idleMinutes: 0 }, { idleMinutes: 721 }, { idleMinutes: '30' }, { idleMinutes: 30, other: true }]) {
-      assert.equal((await request(payload)).statusCode, 400);
-    }
-    h.stub.authorize = async (_proof, admin) => { if (admin) throw new AccessError('FORBIDDEN', 'Denied'); };
-    assert.equal((await request({ idleMinutes: null })).statusCode, 403);
+    assert.equal((await h.request({ method: 'GET', url: '/api/v1/business/session-settings' })).statusCode, 404);
+    assert.equal((await h.request({ method: 'PUT', url: '/api/v1/business/session-settings', payload: { idleMinutes: 30 } })).statusCode, 404);
   } finally { await h.app.close(); }
 });
 
 test('existing context response does not expose the new internal session setting', async () => {
   const h = await harness();
   try {
-    h.stub.cashierReadContext = async () => ({ installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 90 } });
+    h.stub.identify = async () => ({ installation: { businessId: 'business-a', branchId: 'branch-a', sessionIdleMinutes: 90 } });
     const response = await h.request({ method: 'GET', url: '/api/v1/context' });
     assert.deepEqual(response.json(), { businessId: 'business-a', branchId: 'branch-a' });
   } finally { await h.app.close(); }
@@ -131,11 +123,11 @@ test('login/password cookie transport hides session tokens and logout clears hos
   } finally { await h.app.close(); }
 });
 
-test('real guard selects staff/admin restrictions and defaults undeclared routes to denied', async () => {
+test('real guard requires identity and defaults undeclared routes to denied', async () => {
   const h = await harness();
   try {
     for (const url of ['/api/v1/auth/me', '/api/v1/context', '/api/v1/staff']) assert.equal((await h.request({ method: 'GET', url })).statusCode, 200);
-    assert.deepEqual(h.calls.map((args) => args.slice(1)), [[false, false], [false, false], [true, false]]);
+    assert.deepEqual(h.calls.map((args) => args.slice(1)), [[false, false], [false, false], [false, false], [false, false]]);
     const denied = await h.request({ method: 'GET', url: '/undeclared' });
     assert.equal(denied.statusCode, 401);
     assert.ok(!denied.body.includes('must not execute'));

@@ -17,13 +17,13 @@ export class KitchenService {
   private readonly cursors = new KitchenQueueCursor();
   constructor(private readonly access: AccessService, private readonly orders: OrderPreparationService, private readonly store: KitchenStore) {}
   private async context(proof: Proof): Promise<KitchenScope> {
-    const context = await this.access.me(proof, true);
+    const context = (await this.access.identify(proof)).installation;
     if (!('business' in context)) throw new KitchenError('KITCHEN_UNAVAILABLE');
     return { businessId: context.businessId, branchId: context.branchId };
   }
   async dispatch(proof: Proof, value: unknown): Promise<TicketView> {
     const row = object(value, ['orderId']), orderId = identifier(row.orderId);
-    return this.access.runAuthorized(proof, 'staff', async scope => {
+    return this.access.runIdentified(proof, async scope => {
       const existing = await this.store.forOrder(scope.installation, orderId, scope.transaction);
       if (existing) return ticketView(existing);
       const preparation = await this.orders.get(scope, orderId);
@@ -42,7 +42,7 @@ export class KitchenService {
   }
   async advance(proof: Proof, value: unknown, body: unknown): Promise<TicketView> {
     const id = identifier(value), { target, expectedRevision } = transition(body);
-    return this.access.runAuthorized(proof, 'staff', async scope => {
+    return this.access.runIdentified(proof, async scope => {
       const current = await this.store.get(scope.installation, id, scope.transaction);
       if (!current) throw new KitchenError('TICKET_NOT_FOUND');
       if (current.state === target && current.revision === expectedRevision + 1) return ticketView(current);

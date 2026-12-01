@@ -1,5 +1,7 @@
 # Cashier Shifts capability index
 
+Identity-only source change: signed-in staff may create drawers and update policy; administrator-only descriptions below are historical. Existing custody and administrator recovery rules remain.
+
 CS-01/CS-02 isolated backend development scope is user-accepted and closed on 2026-10-31. Routes are mounted in AppModule; [tracker](features/drawer-sessions/phase-tracker.md#current-handoff) owns PostgreSQL evidence and release limits.
 
 | Capability | Public entry point | Purpose | Constraints |

@@ -4,7 +4,7 @@ This is an index of selected cross-application issues and their current evidence
 
 ## KI-01 — Slow authenticated workflows on the development database
 
-**Status:** Open; performance investigation deferred. **Affected:** Menu setup is observed; other authenticated workflows may be affected but have not been measured.
+**Status:** Development phase accepted by user on 2026-12-01; further performance investigation deferred. **Affected:** Menu setup was observed; other authenticated workflows may be affected but have not been measured.
 
 **Impact and evidence:** On 2026-11-21, the user reported slow Menu creation and refresh. API completion logs for two saves showed CSRF bootstrap taking 5.9–7.2 seconds and Menu POST taking 7.8–10.2 seconds. The three subsequent listing/context requests overlapped; the slowest completed in 15.4–19.5 seconds. Five read-only simple queries on the configured remote development database took approximately 288, 291, 292, 348 and 1,000 ms. These are observations on one development target, not production benchmarks. The [Menu closeout](docs/planning/frontend/initial-menu-setup.md#acceptance-and-closeout--2026-11-21) owns workflow evidence and limits.
 
@@ -21,6 +21,8 @@ Source inspection shows each Menu listing performs a guard authorization followe
 **Local read optimization — 2026-12-01:** Following the user's request to remove redundant checks, 19 read/preview routes reuse the guard's verified context, with administrator enforcement for Menu definitions and session settings. Staff listing performs its sole administrator check inside its existing read transaction. Menu HTTP tests count one access transaction for each of its five changed reads and cover role denial; the other affected modules have focused offline HTTP checks. The saved-order listing already used this pattern. The user's instruction to preserve authorization-before-validation error ordering means mutation guard checks remain. The speedup, individual stage costs and PostgreSQL concurrency behavior for these changes have not been measured. No migrations or catalogue writes were performed.
 
 A subsequent cashier Menu reload returned 200 with aggregate server time 3,263 ms. The development build on disk contains the changed Menu policy, but the running process version was not independently verified; this single request is not a controlled before/after measurement.
+
+**User closeout — 2026-12-01:** The user reports speed is acceptable for the current development phase and directed closing and integrating this work. This is user acceptance of the observed development experience, not a local-installation benchmark or proof of PostgreSQL concurrency, deployment or recovery behavior. The [identity/session specification](apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification) records the current source behavior and limits.
 
 **Proposed next actions:**
 

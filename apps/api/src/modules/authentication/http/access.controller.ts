@@ -3,12 +3,10 @@ import {
   Get,
   Post,
   Patch,
-  Put,
   Req,
   Res,
   Body,
   Param,
-  Query,
   HttpCode,
 } from "@nestjs/common";
 import {
@@ -24,26 +22,10 @@ import {
 } from "./access-http.helpers.js";
 import { AccessEntry } from "./access-entry.decorator.js";
 import { canonicalSource } from "./configuration.js";
-import { HttpContract } from '../../../infrastructure/http/http-contract.decorator.js';
-import { DtoValidationPipe } from '../../../infrastructure/http/dto-validation.pipe.js';
-import { SessionSettingsDto } from './session-settings.dto.js';
-import { EmptyQueryDto } from '../../../infrastructure/http/empty-query.dto.js';
 
 @Controller("api/v1")
 export class AccessController {
   constructor(private readonly access: AccessService) {}
-  @Get('business/session-settings')
-  @AccessEntry('administrator-read-context')
-  @HttpContract()
-  sessionSettings(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto) {
-    return { idleMinutes: staffReadContext(request).sessionIdleMinutes };
-  }
-  @Put('business/session-settings')
-  @AccessEntry('administrator')
-  @HttpContract()
-  updateSessionSettings(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto, @Body(new DtoValidationPipe()) body: SessionSettingsDto) {
-    return this.access.updateSessionSettings(proof(request), body);
-  }
   private session(reply: AccessReply, result: SessionResult) {
     reply.header("Set-Cookie", [
       cookie("__Host-session", result.sessionToken),
@@ -124,17 +106,17 @@ export class AccessController {
     );
   }
   @Get("staff")
-  @AccessEntry("administrator-operation")
+  @AccessEntry("staff")
   list(@Req() request: AccessRequest) {
     return this.access.list(proof(request));
   }
   @Post("staff")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   create(@Body() body: unknown, @Req() request: AccessRequest) {
     return this.access.create(body, proof(request));
   }
   @Patch("staff/:id")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   patch(
     @Param("id") id: string,
     @Body() body: unknown,
@@ -144,7 +126,7 @@ export class AccessController {
   }
   @Post("staff/:id/password-reset")
   @HttpCode(204)
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   reset(
     @Param("id") id: string,
     @Body() body: unknown,

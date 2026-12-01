@@ -55,6 +55,59 @@ export class AccessService {
     if ((admin && account.role !== 'administrator') || (account.passwordChangeRequired && !restricted)) throw new AccessError('FORBIDDEN', 'Access denied');
     return { session, account, context };
   }
+  private async signedIn(unit: AccessUnit, proof: Proof, restricted = false) {
+    const key = tokenDigest(proof.session);
+    const session = key ? await unit.getSession(key) : undefined;
+    if (!session) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
+    const context = await this.bound(unit);
+    if (!sessionActive(session, this.now(), null) || session.businessId !== context.businessId)
+      throw new AccessError('UNAUTHENTICATED', 'Authentication required');
+    const account = await unit.findAccount(context.businessId, { id: session.accountId });
+    if (!account || account.status !== 'active') throw new AccessError('UNAUTHENTICATED', 'Authentication required');
+    if (account.passwordChangeRequired && !restricted) throw new AccessError('FORBIDDEN', 'Access denied');
+    return { session, account, context };
+  }
+  async identify(proof: Proof, restricted = false) {
+    return this.execute('read', async () => {
+      const key = tokenDigest(proof.session);
+      const identity = key ? await this.store.readIdentity(key) : undefined;
+      if (!identity) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
+      const { session, account } = identity;
+      const context = await this.business.resolveInstallationContext();
+      if (!sessionActive(session, this.now(), null) || session.businessId !== context.businessId || account.status !== 'active')
+        throw new AccessError('UNAUTHENTICATED', 'Authentication required');
+      if (account.passwordChangeRequired && !restricted) throw new AccessError('FORBIDDEN', 'Access denied');
+      return { actorId: account.id, actorRole: account.role, account: safeAccount(account), installation: context };
+    });
+  }
+  async runIdentified<T>(proof: Proof, work: AuthorizedOperation<T>): Promise<T> {
+    return this.identifiedTransaction(proof, (unit, account, context) =>
+      work({ actorId: account.id, installation: context, transaction: unit.context }));
+  }
+  private async identifiedTransaction<T>(proof: Proof,
+    work: (unit: AccessUnit, account: Account, context: Awaited<ReturnType<AccessService['bound']>>) => Promise<T>): Promise<T> {
+    try {
+      return await this.store.run(async unit => {
+        const { session, account, context } = await this.signedIn(unit, proof);
+        this.csrf(proof, session.csrfToken);
+        try { return await work(unit, account, context); }
+        catch (error) { throw new CallbackFailure(error); }
+      });
+    } catch (error) {
+      if (error instanceof CallbackFailure) throw error.original;
+      throw error instanceof AccessError ? error : new AccessError('UNAVAILABLE', 'Service unavailable');
+    }
+  }
+  async runCashierIdentified<T>(proof: Proof, work: CashierAuthorizedOperation<T>): Promise<T> {
+    return this.identifiedTransaction(proof, (unit, account, context) => work({
+      actorId: account.id, actorRole: account.role, installation: context, transaction: unit.context,
+      staffEligible: async accountId => {
+        transactionDatabase(unit.context);
+        const target = await unit.findAccount(context.businessId, { id: accountId });
+        return !!target && target.status === 'active' && !target.passwordChangeRequired;
+      },
+    }));
+  }
   private csrf(proof: Proof, expected: string) {
     if (!sameToken(proof.csrf, expected)) throw new AccessError('FORBIDDEN', 'Invalid CSRF proof');
   }
@@ -113,8 +166,7 @@ export class AccessService {
     return this.execute('read', () => this.store.run(async (unit) => {
       if (tokenDigest(proof.session)) {
         try {
-          const { session } = await this.principal(unit, proof, false, true);
-          await this.touch(unit, session);
+          const { session } = await this.signedIn(unit, proof, true);
           return { csrfToken: session.csrfToken };
         } catch (error) { if (!(error instanceof AccessError) || error.reason !== 'UNAUTHENTICATED') throw error; }
       }
@@ -165,8 +217,7 @@ export class AccessService {
           const pre = await this.prelogin(unit, proof);
           const context = await this.bound(unit);
           const fresh = await unit.findAccount(context.businessId, { id: candidate.id });
-          if (!fresh || fresh.status !== 'active' || fresh.passwordHash !== candidate.passwordHash || !fresh.branchIds.includes(context.branchId)) throw new AccessError('UNAUTHENTICATED', 'Invalid credentials');
-          await this.business.validateBranchOwnership(context.businessId, context.branchId, unit.context);
+          if (!fresh || fresh.status !== 'active' || fresh.passwordHash !== candidate.passwordHash) throw new AccessError('UNAUTHENTICATED', 'Invalid credentials');
           await unit.deletePrelogin(pre.digest);
           await this.settleLogin(unit, accountKey, reservationId, true);
           const oldDigest = tokenDigest(proof.session);
@@ -189,7 +240,7 @@ export class AccessService {
     return this.execute('logout', () => this.store.run(async (unit) => {
       const key = tokenDigest(proof.session); const session = key ? await unit.getSession(key) : undefined;
       // Pre-login proof must not turn an active-session logout into a no-op.
-      if (session && sessionActive(session, this.now(), (await this.bound(unit)).sessionIdleMinutes)) this.csrf(proof, session.csrfToken);
+      if (session && sessionActive(session, this.now(), null)) this.csrf(proof, session.csrfToken);
       if (session && sameToken(proof.csrf, session.csrfToken)) {
         // A retained expired/revoked session can prove an idempotent logout, but never authorize work.
         await unit.saveSession({ ...session, revokedAt: session.revokedAt ?? this.now() });
@@ -215,7 +266,7 @@ export class AccessService {
     const input = object(value, ['idleMinutes']);
     const minutes = input.idleMinutes;
     if (minutes !== null && (typeof minutes !== 'number' || !Number.isInteger(minutes) || minutes < 1 || minutes > 720)) throw new AccessError('INVALID_INPUT', 'Inactivity timeout must be 1–720 minutes or disabled');
-    return this.authorized(proof, 'administrator', async (unit, _account, context) => {
+    return this.identifiedTransaction(proof, async (unit, _account, context) => {
       const current = context.sessionIdleMinutes;
       if (current !== null) {
         await unit.deleteIdleSessions(context.businessId, new Date(this.now().getTime() - current * 60_000));
@@ -233,8 +284,7 @@ export class AccessService {
   }
   async list(proof: Proof) {
     return this.execute('read', () => this.store.run(async (unit) => {
-      const { session, context } = await this.principal(unit, proof, true);
-      await this.touch(unit, session);
+      const { context } = await this.signedIn(unit, proof);
       return (await unit.listAccounts(context.businessId)).map(safeAccount);
     }));
   }
@@ -244,14 +294,14 @@ export class AccessService {
       const profile = identity({ username: input.username, ...(input.displayName === undefined ? {} : { displayName: input.displayName }) });
       const desiredRole = role(input.role); const branchId = uuid(input.branchId);
       // Reject unauthorized hashing before spending CPU, then recheck in the mutation transaction.
-      await this.store.run(async (unit) => { const { session } = await this.principal(unit, proof, true); this.csrf(proof, session.csrfToken); });
+      await this.store.run(async (unit) => { const { session } = await this.signedIn(unit, proof); this.csrf(proof, session.csrfToken); });
       const hash = await this.hasher.hash(password(input.password));
       return this.store.run(async (unit) => {
-        const { session, account: actor, context } = await this.principal(unit, proof, true); this.csrf(proof, session.csrfToken);
+        const { session, account: actor, context } = await this.signedIn(unit, proof); this.csrf(proof, session.csrfToken);
         await this.branch(unit, context.businessId, context.branchId, branchId);
         if (await unit.findAccount(context.businessId, { username: profile.username })) throw new AccessError('CONFLICT', 'Username unavailable');
         const account: Account = { id: randomUUID(), businessId: context.businessId, ...profile, role: desiredRole, status: 'active', passwordChangeRequired: true, passwordHash: hash, branchIds: [branchId] };
-        await unit.saveAccount(account); await this.touch(unit, session); await this.event(unit, 'staff.create', actor.id, account.id);
+        await unit.saveAccount(account); await this.event(unit, 'staff.create', actor.id, account.id);
         return safeAccount(account);
       });
     }, { proof });
@@ -265,7 +315,7 @@ export class AccessService {
       const id = uuid(idValue); const input = object(value, ['displayName', 'role', 'branchId', 'status']);
       if (!Object.keys(input).length) throw new AccessError('INVALID_INPUT', 'Invalid input');
       return this.store.run(async (unit) => {
-        const { session, account: actor, context } = await this.principal(unit, proof, true); this.csrf(proof, session.csrfToken);
+        const { session, account: actor, context } = await this.signedIn(unit, proof); this.csrf(proof, session.csrfToken);
         const target = await unit.findAccount(context.businessId, { id });
         if (!target) throw new AccessError('NOT_FOUND', 'Resource not found');
         const next = { ...target, branchIds: [...target.branchIds] };
@@ -278,7 +328,6 @@ export class AccessService {
           if (admins.length <= 1) throw new AccessError('CONFLICT', 'Last administrator must remain active');
         }
         await unit.saveAccount(next);
-        await this.touch(unit, session);
         if (input.role !== undefined || input.status !== undefined || input.branchId !== undefined) await unit.revokeSessions(target.id, this.now());
         await this.event(unit, 'staff.update', actor.id, target.id);
         return safeAccount(next);
@@ -288,14 +337,13 @@ export class AccessService {
   async reset(idValue: unknown, value: unknown, proof: Proof) {
     return this.execute('staff.password-reset', async () => {
       const id = uuid(idValue); const input = object(value, ['password']);
-      await this.store.run(async (unit) => { const { session } = await this.principal(unit, proof, true); this.csrf(proof, session.csrfToken); });
+      await this.store.run(async (unit) => { const { session } = await this.signedIn(unit, proof); this.csrf(proof, session.csrfToken); });
       const hash = await this.hasher.hash(password(input.password));
       await this.store.run(async (unit) => {
-        const { session, account: actor, context } = await this.principal(unit, proof, true); this.csrf(proof, session.csrfToken);
+        const { session, account: actor, context } = await this.signedIn(unit, proof); this.csrf(proof, session.csrfToken);
         const target = await unit.findAccount(context.businessId, { id });
         if (!target) throw new AccessError('NOT_FOUND', 'Resource not found');
         await unit.saveAccount({ ...target, passwordHash: hash, passwordChangeRequired: true });
-        await this.touch(unit, session);
         await unit.revokeSessions(target.id, this.now());
         await this.event(unit, 'staff.password-reset', actor.id, target.id);
       });
@@ -305,12 +353,12 @@ export class AccessService {
     return this.execute('password.change', async () => {
       const input = object(value, ['currentPassword', 'newPassword']);
       const currentPassword = password(input.currentPassword); const nextPassword = password(input.newPassword);
-      const original = await this.store.run(async (unit) => { const principal = await this.principal(unit, proof, false, true); this.csrf(proof, principal.session.csrfToken); return principal.account; });
+      const original = await this.store.run(async (unit) => { const principal = await this.signedIn(unit, proof, true); this.csrf(proof, principal.session.csrfToken); return principal.account; });
       if (!await this.hasher.verify(currentPassword, original.passwordHash)) throw new AccessError('UNAUTHENTICATED', 'Invalid credentials');
       if (currentPassword === nextPassword) throw new AccessError('INVALID_INPUT', 'New password must differ from current password');
       const hash = await this.hasher.hash(nextPassword);
       return this.store.run(async (unit) => {
-        const { session, account } = await this.principal(unit, proof, false, true); this.csrf(proof, session.csrfToken);
+        const { session, account } = await this.signedIn(unit, proof, true); this.csrf(proof, session.csrfToken);
         if (original.passwordHash !== account.passwordHash) throw new AccessError('UNAUTHENTICATED', 'Authentication required');
         const next = { ...account, passwordHash: hash, passwordChangeRequired: false };
         await unit.saveAccount(next); await unit.revokeSessions(account.id, this.now());

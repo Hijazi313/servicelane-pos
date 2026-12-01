@@ -1,9 +1,11 @@
 # Web capability index
 
+Identity-only source change: signed-in staff can access Menu. Inactivity settings were removed; sessions expire after 12 hours or revocation. Browser verification remains pending; earlier administrator-only descriptions below are historical.
+
 | Capability | Entry point | Status and constraints |
 | --- | --- | --- |
 | Staff access client | [Application](../src/app/app.tsx), [access operations](../src/features/access/access-api.ts), [screens](../src/features/access/access-screens.tsx), [routes](../src/app/router.tsx) | Login, required password change, server-checked home placeholder and logout source implemented with explicit paths. The user reports local HTTPS login, logout, re-login and hard refresh. Full route/session behavior and production hosting remain unverified; see [tracker](../../../docs/planning/frontend-access/phase-tracker.md). |
-| Session settings | [Session settings](../src/features/access/session-settings.tsx) | Administrator can select an inactivity duration or turn inactivity sign-out off; source/mock review only, migration and integrated behavior unverified. The 12-hour maximum remains. |
+| Session inactivity settings | — | Removed from active navigation and API; the 12-hour maximum remains. |
 
 | Menu setup | [Menu page](../src/features/menu/menu-page.tsx), [drawer](../src/features/menu/menu-form.tsx) | Initial administrator workflow accepted under the user-reported local walkthrough; broader UI and recovery verification is deferred. Performance remains open; photo upload is disabled. [Plan and evidence](../../../docs/planning/frontend/initial-menu-setup.md). |
 

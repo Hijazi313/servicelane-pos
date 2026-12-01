@@ -16,7 +16,7 @@ export class OrdersService {
   constructor(private readonly access: AccessService, private readonly menu: MenuOrderResolver, private readonly store: OrderStore, private readonly cursors: OrderListCursor) {}
   async create(proof: Proof, value: unknown): Promise<OrderSnapshot> {
     const { key, request } = parseOrderCapture(value, selection => this.menu.normalize(selection));
-    return this.access.runAuthorized(proof, 'staff', async scope => {
+    return this.access.runIdentified(proof, async scope => {
       const { businessId, branchId } = scope.installation;
       const existing = await this.store.replay(businessId, branchId, key, scope.transaction);
       if (existing) {
@@ -47,7 +47,7 @@ export class OrdersService {
     });
   }
   private async context(proof: Proof) {
-    const context = await this.access.me(proof, true);
+    const context = (await this.access.identify(proof)).installation;
     if (!('business' in context)) throw new OrdersError('INSTALLATION_UNAVAILABLE');
     return context;
   }
@@ -75,7 +75,7 @@ export class OrdersService {
     const input = object(value, ['maxLines', 'maxQuantity', 'expectedRevision']);
     const expected = integer(input.expectedRevision, 0, 2147483646);
     const policy = { maxLines: integer(input.maxLines, 1, MAX_LINES), maxQuantity: integer(input.maxQuantity, 1, MAX_QUANTITY), revision: expected + 1 };
-    return this.access.runAuthorized(proof, 'administrator', async scope => {
+    return this.access.runIdentified(proof, async scope => {
       await this.store.updatePolicy(scope.installation.businessId, policy, expected, scope.transaction);
       return policy;
     });

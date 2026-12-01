@@ -1,5 +1,9 @@
 # Authentication/Access capability index
 
+Current source removes inactivity sign-out and its HTTP settings routes; sign-in expires after 12 hours or revocation. Identity reads use no transaction, lock or activity update. See [session simplification](features/access/spec.md#authentication-and-access--specification); old inactivity and read-transaction claims below are historical.
+
+The [identity-only source change](features/access/spec.md#authentication-and-access--specification) supersedes general role/branch-grant admission described below; prior authorization operations remain available but business workflows use signed-in identity.
+
 | Capability | Public entry point | Purpose | Important constraints |
 | --- | --- | --- | --- |
 | Initial administrator provisioning | [AdministratorProvisioner via public.ts](../public.ts) | Store administrator, credential hash and explicit branch grant | Operator bootstrap only; accepted shared transaction/Business validation preserved; forced-change enforcement now provided by BA-02 source |

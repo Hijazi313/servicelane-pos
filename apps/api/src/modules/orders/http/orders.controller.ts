@@ -54,7 +54,7 @@ export class OrdersController {
     return this.orders.policy(proof(request), staffReadContext(request));
   }
   @Put("capture-policy")
-  @AccessEntry("administrator")
+  @AccessEntry("staff")
   updatePolicy(@Req() request: AccessRequest, @Body() value: unknown) {
     return this.orders.updatePolicy(proof(request), value);
   }

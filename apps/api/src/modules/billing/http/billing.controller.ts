@@ -15,7 +15,7 @@ export class BillingController {
   policy(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto): Promise<PolicyView> {
     return this.billing.getPolicy(proof(request), staffReadContext(request));
   }
-  @Put('policy') @AccessEntry('administrator') @HttpContract()
+  @Put('policy') @AccessEntry('staff') @HttpContract()
   replacePolicy(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto,
     @Body(new DtoValidationPipe()) body: PolicyReplacementDto): Promise<PolicyView> {
     return this.billing.replacePolicy(proof(request), body);

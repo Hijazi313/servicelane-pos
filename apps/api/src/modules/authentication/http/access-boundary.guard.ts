@@ -19,13 +19,12 @@ export class AccessBoundaryGuard implements CanActivate {
     const origin = header(request, 'origin');
     if (origin !== undefined && origin !== this.config.origin) throw new AccessError('FORBIDDEN', 'Unapproved client origin');
     if (!['GET', 'HEAD'].includes(request.method) && origin !== this.config.origin) throw new AccessError('FORBIDDEN', 'Unapproved client origin');
-    if (policy === 'identity-read') request.verifiedIdentity = await this.access.me(proof(request));
+    if (policy === 'identity-read') request.verifiedIdentity = (await this.access.identify(proof(request))).account;
     else if (policy === 'staff-read-context' || policy === 'administrator-read-context') {
-      request.cashierReadContext = await this.access.cashierReadContext(proof(request), policy === 'administrator-read-context');
+      request.cashierReadContext = await this.access.identify(proof(request));
       request.staffReadContext = request.cashierReadContext.installation;
     }
-    // Staff listing performs its administrator check inside its read transaction.
-    else if (policy !== 'public' && policy !== 'administrator-operation') await this.access.authorize(proof(request), policy === 'administrator', policy === 'restricted');
+    else if (policy !== 'public') await this.access.identify(proof(request), policy === 'restricted');
     return true;
   }
 }

@@ -14,7 +14,7 @@ export class DrawerController {
   constructor(private readonly drawers: DrawerService) {}
 
   // No known-drawer GET exists in this bounded interface, so creation is an action response.
-  @Post('cash-drawers') @HttpCode(200) @AccessEntry('administrator') @HttpContract()
+  @Post('cash-drawers') @HttpCode(200) @AccessEntry('staff') @HttpContract()
   create(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto,
     @Body(new DtoValidationPipe()) body: CreateDrawerDto) {
     return this.drawers.createDrawer(proof(request), body);
@@ -69,7 +69,7 @@ export class DrawerController {
   policy(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto) {
     return this.drawers.getPolicy(proof(request), cashierReadContext(request));
   }
-  @Put('cash-drawer-policy') @AccessEntry('administrator') @HttpContract()
+  @Put('cash-drawer-policy') @AccessEntry('staff') @HttpContract()
   replacePolicy(@Req() request: AccessRequest, @Query(new DtoValidationPipe('query')) _query: EmptyQueryDto,
     @Body(new DtoValidationPipe()) body: DrawerPolicyDto) {
     return this.drawers.replacePolicy(proof(request), body);

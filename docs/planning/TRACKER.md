@@ -28,9 +28,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
 | Cashier order capture | Source on `main`; no active checkout assignment | Unassigned | Review and user acceptance remain pending | [Cashier capture](frontend/cashier-order-capture.md) |
-| Saved-orders access optimization | `codex/orders-single-auth`, `/Users/macbookpro/Documents/personal/restaurant-pos-custom` | Primary agent | Local commits on `main` at `992822f`; publication unauthorized | [Order listing](../../apps/api/src/modules/orders/docs/features/capture/order-list.md#single-access-check--2026-12-01) |
-| Business session inactivity setting | `codex/orders-single-auth`, same checkout | Primary agent | Local work alongside access optimization; migration 0008 applied on the configured database to restore session checks; publication unauthorized | [Access specification](../../apps/api/src/modules/authentication/docs/features/access/spec.md#business-session-inactivity-setting--2026-12-01) |
-| API read access optimization | `codex/menu-performance-investigation`, same checkout | Primary agent | Branched from local `codex/orders-single-auth`; local only, publication unauthorized | [KI-01 measurements, read changes and remaining work](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) |
+| Identity and API performance closeout | `codex/menu-performance-investigation`, same checkout | Primary agent | User accepted development speed and authorized integration to `main`; prior Orders and session-setting commits are included, with inactivity settings superseded | [Identity/session behavior](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification), [performance evidence](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) |
 
 ## Historical records
 

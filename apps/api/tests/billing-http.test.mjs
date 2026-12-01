@@ -109,12 +109,12 @@ test('BP-A01/09/10/11/12: Business display routes share authorization, envelopes
     assert.equal(read.json().data.branchAddress, null); assert.equal(read.headers['cache-control'], 'no-store');
     assert.equal(read.json().meta.requestId, read.headers['x-request-id']);
     const input = { expectedRevision: 0, businessName: 'Updated offline name', branchName: 'Offline branch', branchAddress: null };
-    h.admin(false); problem(await h.request('PUT', path, input), 403, 'ACCESS_FORBIDDEN'); h.admin(true);
+    h.admin(false);
     problem(await h.request('PUT', path, input, { 'x-csrf-token': 'wrong' }), 403, 'ACCESS_FORBIDDEN');
     problem(await h.request('GET', path + '?x=1'), 400, 'VALIDATION_FAILED');
     problem(await h.request('PUT', path, { ...input, currencyCode: 'USD' }), 400, 'VALIDATION_FAILED');
     problem(await h.request('PUT', path, { ...input, businessName: null }), 400, 'VALIDATION_FAILED');
-    const changed = await h.request('PUT', path, input); assert.equal(changed.statusCode, 200, changed.body);
+    const changed = await h.request('PUT', path, input); assert.equal(changed.statusCode, 200, changed.body); h.admin(true);
     assert.deepEqual(changed.json().data, { ...read.json().data, revision: 1, businessName: input.businessName });
     const stale = problem(await h.request('PUT', path, input), 409, 'STALE_DISPLAY_SETTINGS'); assert.deepEqual(stale.details, { revision: 1 });
     const noOp = await h.request('PUT', path, { ...input, expectedRevision: 1 }); assert.equal(noOp.json().data.revision, 1);
