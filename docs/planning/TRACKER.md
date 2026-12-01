@@ -4,7 +4,7 @@ Last reconciled for cashier and Kitchen closeout: 2026-12-01 against the linked 
 
 ## Current priorities and integration
 
-- **Kitchen screen (2026-12-01):** [closed under the user-reported development walkthrough](frontend/kitchen-screen.md#user-acceptance-and-closeout--2026-12-01); independent UI and recovery checks deferred, local branch unmerged.
+- **Kitchen screen (2026-12-01):** [closed under the user-reported development walkthrough](frontend/kitchen-screen.md#user-acceptance-and-closeout--2026-12-01); independent UI and recovery checks deferred; [PR #43](https://github.com/Hijazi313/servicelane-pos/pull/43) merged.
 
 - **Cashier frontend (2026-12-01):** [order capture](frontend/cashier-order-capture.md#user-directed-journey-closeout--2026-12-01) is closed under the reported journey walkthrough; independent UI and recovery checks are deferred. PostgreSQL pagination and large-history performance remain unverified.
 - **Identity and API performance (2026-12-01):** the user accepted the observed development speed and directed integration. [PR #41](https://github.com/Hijazi313/servicelane-pos/pull/41) merged to `main`; [identity/session behavior and verification limits](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification) remain relevant to subsequent work.
@@ -30,7 +30,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
-| Kitchen screen integration | `codex/kitchen-screen`; primary checkout | Primary agent | Accepted locally; publication not authorized | [Kitchen screen](frontend/kitchen-screen.md) |
+| None | — | — | — | — |
 
 ## Historical records
 
