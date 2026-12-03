@@ -13,7 +13,7 @@ Identity-only source change: signed-in staff can access Menu. Inactivity setting
 
 | Cashier order capture | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | Source implements active-menu selection, takeaway capture and paginated saved-order readback with separately fetched Kitchen status. User-directed journey walkthrough accepted; independent UI and recovery checks deferred; listing PostgreSQL and large-history performance are unverified. [Scope and evidence](../../../docs/planning/frontend/cashier-order-capture.md). |
 
-| Cashier shift and settlement | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | Source merged in PR #45 supports drawer operations and cash payment against existing backend contracts. Configured billing policy editing and UI/recovery verification remain incomplete; see [journey handoff](../../../docs/planning/frontend/cashier-settlement.md). Not accepted for live use. |
+| Cashier shift and settlement | [Cashier screen](../src/features/cashier/cashier-screen.tsx) | Development increment accepted under the user-directed evidence scope and merged in PR #45; supports drawer operations and cash payment against existing backend contracts. Configured billing policy editing and UI/recovery verification remain incomplete; see [journey handoff](../../../docs/planning/frontend/cashier-settlement.md). Not accepted for live use. |
 
 | Shared HTTP client | [Client](../src/shared/api/http-client.ts) | Same-origin JSON requests and fresh CSRF proof for writes; HTTP failures expose status. Feature operations validate responses and decide recovery. Requests are not automatically retried. |
 
@@ -21,6 +21,6 @@ Identity-only source change: signed-in staff can access Menu. Inactivity setting
 
 | Kitchen preparation | [Kitchen screen](../src/features/kitchen/kitchen-screen.tsx) | Source supports saved-order dispatch, queue, detail and forward preparation states. User-directed development walkthrough accepted; independent UI and recovery checks deferred; [scope and evidence](../../../docs/planning/frontend/kitchen-screen.md). |
 
-| Cash drawer management | [Drawer management](../src/features/cashier/drawer-management.tsx) | In-progress list and side form create/rename drawers. Synthetic verification only; independent UI and persistence checks remain pending. |
+| Cash drawer management | [Drawer management](../src/features/cashier/drawer-management.tsx) | Merged list and side form create/rename drawers. Synthetic verification only; independent UI and persistence checks remain pending. |
 
-| Settings | [Settings screens](../src/features/cashier/settings-screen.tsx), [drawer management](../src/features/cashier/drawer-management.tsx) | In-progress navigation for drawer and initial payment configuration. Existing billing policies cannot yet be edited; browser and independent rendered review remain pending. |
+| Settings | [Settings screens](../src/features/cashier/settings-screen.tsx), [drawer management](../src/features/cashier/drawer-management.tsx) | Merged navigation for drawer and initial payment configuration. Existing billing policies cannot yet be edited; browser and independent rendered review remain pending. |

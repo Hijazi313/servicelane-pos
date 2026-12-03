@@ -21,10 +21,10 @@
 
 ## INC-20261201-03 — Billing configuration placed in checkout
 
-- Severity / status: S3 / open; user review pending.
+- Severity / status: S3 / corrected; user review pending.
 - Violation and evidence: The cashier journey required identifying the staff task and its prerequisites under the [frontend interaction guidance](../../.agents/skills/frontend-development/references/react-interaction.md#design-judgment). The agent placed billing configuration in [payment](../../apps/web/src/features/cashier/payment-panel.tsx), leaving the cashier facing policy setup during checkout. The user identified this in the actual screen and directed a dedicated configuration area.
 - Impact: The user had to identify the workflow problem and request corrective work. No database mutation, production use or operational harm is evidenced.
-- Correction: The next chat should design the requested configuration area and move setup out of checkout; the current source is preserved and remains incomplete. No correction is claimed yet.
+- Correction: [PR #45](https://github.com/Hijazi313/servicelane-pos/pull/45) moved initial billing setup to Settings and the payment screen links to it when setup is missing. Independent rendered review and configured-policy editing remain pending.
 - Prevention / user review: Apply the existing staff-task and prerequisite guidance before implementing setup or checkout interactions; no policy or skill change proposed / pending.
 
 

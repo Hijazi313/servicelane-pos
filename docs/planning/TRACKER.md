@@ -1,13 +1,13 @@
 # Global phase tracker
 
-Last reconciled for cashier and Kitchen closeout: 2026-12-01 against the linked records in this checkout. Other chats and unmerged worktrees are unconfirmed; reconcile them before relying on their status.
+Last reconciled for cashier and Kitchen closeout: 2026-12-03 against the linked records in this checkout. Other chats and unmerged worktrees are unconfirmed; reconcile them before relying on their status.
 
 ## Current priorities and integration
 
 - **Kitchen screen (2026-12-01):** [closed under the user-reported development walkthrough](frontend/kitchen-screen.md#user-acceptance-and-closeout--2026-12-01); independent UI and recovery checks deferred; [PR #43](https://github.com/Hijazi313/servicelane-pos/pull/43) merged.
 
 - **Cashier frontend (2026-12-01):** [order capture](frontend/cashier-order-capture.md#user-directed-journey-closeout--2026-12-01) is closed under the reported journey walkthrough; independent UI and recovery checks are deferred. PostgreSQL pagination and large-history performance remain unverified.
-- **Cashier journey (2026-12-02):** [cash shifts and cash settlement](frontend/cashier-settlement.md#integration-closeout--2026-12-02) development increment merged in [PR #45](https://github.com/Hijazi313/servicelane-pos/pull/45). Policy editing, recovery and UI evidence remain open; refund and receipt/WhatsApp journeys remain separate.
+- **Cashier journey (2026-12-03):** [cash shifts and cash settlement](frontend/cashier-settlement.md#user-directed-development-acceptance--2026-12-03) development increment accepted and closed under the user-directed evidence scope; source merged in [PR #45](https://github.com/Hijazi313/servicelane-pos/pull/45). Policy editing, recovery and UI evidence remain open; refund and receipt/WhatsApp journeys remain separate.
 - **Identity and API performance (2026-12-01):** the user accepted the observed development speed and directed integration. [PR #41](https://github.com/Hijazi313/servicelane-pos/pull/41) merged to `main`; [identity/session behavior and verification limits](../../apps/api/src/modules/authentication/docs/features/access/spec.md#authentication-and-access--specification) remain relevant to subsequent work.
 - **Frontend (2026-11-21):** initial Menu is accepted and closed under the [recorded walkthrough scope](frontend/initial-menu-setup.md#acceptance-and-closeout--2026-11-21); source was merged through [PR #29](https://github.com/Hijazi313/servicelane-pos/pull/29). [Performance](../../KNOWN-ISSUES.md#ki-01--slow-authenticated-workflows-on-the-development-database) and broader access acceptance remain open.
 - **Menu drawer follow-up (2026-11-21):** [PR #36](https://github.com/Hijazi313/servicelane-pos/pull/36) improves drawer actions and responsive field layout. The user reports it works well at desktop and tablet widths and that the independent UI review is complete. Exact viewports and the evidence for full keyboard and recovery checks were not provided.
