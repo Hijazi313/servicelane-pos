@@ -11,6 +11,14 @@
 
 ## Entries
 
+## INC-20261204-01 — Inventory discovery entered without phase gate
+
+- Severity / status: S3 / corrected locally; user review pending.
+- Violation and evidence: On 2026-12-04 the agent marked Inventory discovery active without the active task, acceptance links and completion shape required by the [delivery workflow](../../.agents/skills/spec-driven-delivery/references/workflow.md#phase-entry-and-resume). The user identified the documentation concern in chat.
+- Impact: The user had to request a review and correction of the planning structure. No implementation or database changes are evidenced.
+- Correction: The [inventory phase tracker](../../apps/api/src/modules/inventory/docs/features/stock-cycle/phase-tracker.md) now records the phase gate and links the substantive specification and decisions; acceptance and open choices remain pending.
+- Prevention / user review: Follow the existing phase-entry and ownership guidance before marking discovery active; no policy change proposed / pending.
+
 ## INC-20261202-01 — Payment settings controls lacked spacing
 
 - Severity / status: S3 / corrected.
