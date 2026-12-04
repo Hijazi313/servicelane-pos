@@ -5,7 +5,7 @@ Last reconciled: 2026-11-01, against the linked module and discovery records in 
 | Work | Status and material limits | Owning detail |
 | --- | --- | --- |
 | Business and access | Development scope accepted; two-installation validation remains deferred. Current target provisioning history is unconfirmed. | [Joint tracker](../business-access/phase-tracker.md) / [access handoff](../frontend-access/phase-tracker.md#current-handoff--2026-11-04) |
-| Inventory | Discovery proposed; implementation not activated. | [Inventory discovery](../inventory/discovery.md) |
+| Inventory | Initial discovery closed under user-directed scope; IN-01 design next, implementation not activated. | [Inventory discovery](../inventory/discovery.md) |
 
 ## Module roadmap
 
@@ -21,7 +21,7 @@ The original sequence is retained below. Later ordering is proposed, not an impl
 | 5 | Kitchen | [Module plan](../../../apps/api/src/modules/kitchen/docs/README.md) |
 | 6 | Billing and payments | [Module plan](../../../apps/api/src/modules/billing/docs/README.md) |
 | 7 | Cashier shifts | [Module plan](../../../apps/api/src/modules/cashier-shifts/docs/README.md) |
-| 8 | Inventory | [Proposed discovery](../inventory/discovery.md); implementation not activated |
+| 8 | Inventory | [Initial discovery closed](../inventory/discovery.md); IN-01 design next |
 | 9 | Reports | Proposed; not activated. Scope and dependencies remain to be defined. |
 
 Branch and checkout information is recorded in [active work branches](../TRACKER.md#active-work-branches); verify it before relying on it. This overview does not authorize work or replace feature evidence.
