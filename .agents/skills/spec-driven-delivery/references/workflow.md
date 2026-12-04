@@ -68,6 +68,13 @@ For a substantial feature with agreed scope, recommend independent delivery only
 
 ## Workflow
 
+### Discover the staff workflow
+
+- Start with a realistic staff task and its prerequisites; trace where affected modules change records or quantities.
+- Use a small set of representative examples to identify meaningful differences. Keep the agreed MVP usable and defer complexity without a demonstrated need.
+- Recommend a practical approach and explain its effect on staff. Make routine engineering choices using existing decisions and verified behavior; ask when business preference, operational knowledge or authorization materially changes the outcome.
+- Record agreed decisions, proposed behavior and open questions in their owning documents. Distinguish established practices from verified legal requirements.
+
 1. Define the module outcome and ownership before splitting work. Challenge each proposed P0 using `docs/decision-making.md`. Mark scope proposed until agreed.
 2. Identify prerequisites and cross-module contracts. Record unresolved decisions rather than inventing answers. Independent frontend and backend assignments may proceed in parallel within authorized scope; dependent work waits for its prerequisites.
 3. Specify business rules, invariants, affected contracts, relevant failures and observable acceptance examples before implementation. Label specification approval separately from implementation evidence. Resolve blocking decisions; do not invent answers to fill templates.
