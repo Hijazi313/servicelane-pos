@@ -1,3 +1,4 @@
+import { InventoryModule } from './modules/inventory/public.js';
 import { KitchenModule } from './modules/kitchen/public.js';
 import { BillingModule } from './modules/billing/public.js';
 import { CashierShiftsModule } from './modules/cashier-shifts/public.js';
@@ -18,6 +19,7 @@ import { HealthController } from './infrastructure/health.controller.js';
     MenuModule,
     OrdersModule,
     KitchenModule,
+    InventoryModule,
     BillingModule,
     CashierShiftsModule,
   ],

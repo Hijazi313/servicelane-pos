@@ -1,3 +1,11 @@
 # Inventory capability index
 
-None implemented. Planned behavior is described in the [stock-cycle specification](features/stock-cycle/spec.md).
+IN-01 is implemented in source, mounted in AppModule and accepted under the recorded source and offline evidence scope. Migration and real PostgreSQL behavior remain unverified and require separate authorization. [Acceptance and limits](features/stock-cycle/phase-tracker.md#in-01-acceptance-and-closeout--2026-12-12).
+
+| Capability | Public entry point | Purpose | Important constraints |
+| --- | --- | --- | --- |
+| Stock item and package maintenance | [InventoryController](../http/inventory.controller.ts) (`POST/GET /api/v1/inventory/stock-items`, detail and package routes) | Create scoped items with an opening movement and reusable purchase packages; inspect balances | Signed-in identity and trusted installation, mutation CSRF, immutable base units and package definitions, durable retry keys. Source/offline evidence only. |
+| Manual movements and history | [InventoryController](../http/inventory.controller.ts) (`POST/GET /stock-items/:id/movements`, detail) | Record receipts, waste and counts and inspect attributed history | Exact quantities, permitted negative balances, revision-protected counts, transactionally saved retry result and ledger. PostgreSQL locking, rollback, constraints and durable replay unverified. |
+| Inventory module composition | [InventoryModule](../public.ts) | Mount the inventory API in the application | No cross-module stock consumption capability is exposed in IN-01. |
+
+The [approved specification](features/stock-cycle/spec.md) owns contract details; recipe/Kitchen integration remains planned and unavailable.

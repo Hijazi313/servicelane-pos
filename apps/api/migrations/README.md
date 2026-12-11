@@ -36,3 +36,7 @@ See the [acceptance record](../../../docs/acceptance/project-foundation.md). No-
 ## CS-01 source-only migration
 
 `0007_dark_dagger.sql` adds scoped drawer, session, policy/history, event and retry tables, partial uniqueness for open drawer/custody and cash attribution, plus scoped drawer/session references. Generated offline with its snapshot and journal. It has not been applied; PostgreSQL compatibility, concurrency, rollback and recovery remain unverified. [CS-01 tracker](../src/modules/cashier-shifts/docs/features/drawer-sessions/phase-tracker.md) owns evidence and execution boundaries.
+
+## IN-01 source-only migration
+
+`0010_bright_norrin_radd.sql` adds Inventory-owned item, package, balance, movement and retry tables. The Business ownership foreign keys in this SQL are intentionally explicit and absent from the generated Drizzle snapshot to avoid importing another module’s persistence schema; preserve them in future relevant migrations. Source and offline SQL-shape checks do not establish migration success, locking, rollback or durability. Database execution requires separate authorization; [IN-01 evidence](../src/modules/inventory/docs/features/stock-cycle/phase-tracker.md#in-01-source-and-offline-verification--2026-12-11).

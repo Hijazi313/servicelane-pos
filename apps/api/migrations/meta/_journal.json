@@ -71,6 +71,13 @@
       "when": 1796139742147,
       "tag": "0009_abnormal_cable",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797010776768,
+      "tag": "0010_bright_norrin_radd",
+      "breakpoints": true
     }
   ]
 }

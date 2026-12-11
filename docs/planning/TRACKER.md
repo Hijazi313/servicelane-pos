@@ -15,7 +15,7 @@ Last reconciled for cashier and Kitchen closeout: 2026-12-03 against the linked 
 - **Frontend HTTP client (2026-11-21):** shared Access and Menu transport merged in [PR #31](https://github.com/Hijazi313/servicelane-pos/pull/31). Twelve focused mocked checks and web typecheck passed; the user reported local login, Menu listing and edit working. Broader browser recovery remains unverified.
 - **Menu React Query (2026-11-21):** implementation and frontend guidance merged in [PR #34](https://github.com/Hijazi313/servicelane-pos/pull/34); [scope and evidence](frontend/menu-react-query.md) retain browser recovery and performance limits.
 - **Frontend foundation (2026-11-20):** the user accepted the [basic foundation](frontend/TRACKER.md). Access remains active after user-reported local login, logout, re-login and hard refresh. The [access handoff](frontend-access/phase-tracker.md#current-handoff--2026-11-20) owns the remaining checks and acceptance decision.
-- **Inventory:** initial [discovery](inventory/discovery.md) is closed under user-directed scope; IN-01 API and data design is next, and implementation is not activated.
+- **Inventory:** [IN-01](../../apps/api/src/modules/inventory/docs/features/stock-cycle/phase-tracker.md#in-01-acceptance-and-closeout--2026-12-12) is accepted and closed under its source and offline evidence scope. PostgreSQL verification is deferred; database behavior remains unverified and later phases are proposed.
 - **Integration and release:** the [business/access tracker](business-access/phase-tracker.md) owns accepted scope and deferred two-installation validation. A complete trading flow, including amendments, reconnect and receipt output, remains to be accepted; before MVP release, reconcile menu, payments, shifts, stock and reports and verify recovery and repeatable isolated provisioning.
 
 ## Application overviews
@@ -29,8 +29,7 @@ Feature trackers own progress, evidence, authorization and handoffs. The coordin
 
 The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was verified at `e32c065` for this work; PR #38 merged order listing.
 
-| Work | Branch and checkout | Owner | Base and publication | Handoff |
-| --- | --- | --- | --- | --- |
+No active workstream is recorded in this checkout; the accepted IN-01 branch remains local and publication is unauthorized.
 
 ## Historical records
 
