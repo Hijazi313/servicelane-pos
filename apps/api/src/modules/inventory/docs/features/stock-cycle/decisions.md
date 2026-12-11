@@ -25,6 +25,12 @@ The simpler manual-only approach was considered, but the user requires automatic
 - The existing order and Kitchen preparation snapshots remain immutable; an order change requires a separately designed path. Inventory owns the consumption snapshot and movement records; cross-module atomicity and missing recipe handling require detailed design. No existing recipe snapshot capability is claimed.
 - This is an engineering consequence of stable order history, not a verified legal requirement. Whether a setting is bound at order capture or another point before dispatch still needs an explicit technical rule consistent with IN-D01.
 
+## IN-D04 — Purchase packages
+
+- Status: user requested coverage of dozens, cases and containers and approved the IN-01 specification on 2026-12-11.
+- Use item-specific reusable package labels and exact base-unit factors. Staff receive whole packages or enter a base-unit quantity; balances and future recipe consumption stay in the base unit. The receipt preserves the package details used at the time.
+- Separate definitions cover different package sizes. Loose and packaged amounts are separate receipts. Supplier records, purchase orders and package editing are outside this increment.
+
 ## Open decisions
 
 | Question | Effect / next action |
@@ -32,4 +38,4 @@ The simpler manual-only approach was considered, but the user requires automatic
 | Cancellation implementation and concurrent preparation start? | Define ownership, staff confirmation and conflict behavior consistent with IN-D02. |
 | Exact event semantics, default and setting-binding point? | Verify Kitchen event semantics and apply a changed setting only to new orders. |
 | Missing recipe or intentionally untracked sale item? | Define visible outcome without inventing stock usage. |
-| Units, stock counts and permissions? | Confirm restaurant workflow and concurrent-count behavior. |
+| Other base units or fractional individual items? | Outside the approved initial unit set; revisit only when a restaurant workflow establishes a need. |

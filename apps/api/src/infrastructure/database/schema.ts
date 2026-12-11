@@ -13,3 +13,5 @@ export { kitchenTickets } from '../../modules/kitchen/infrastructure/schema.js';
 export { billingPolicies, billingPolicyHistory, billingSettlements } from '../../modules/billing/infrastructure/schema.js';
 
 export { cashDrawers, cashDrawerSessions, cashDrawerPolicies, cashDrawerPolicyHistory, cashDrawerEvents, cashDrawerRetries } from '../../modules/cashier-shifts/infrastructure/schema.js';
+
+export { stockItems, stockPackages, stockBalances, stockMovements, stockRetries } from '../../modules/inventory/infrastructure/schema.js';
