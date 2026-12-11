@@ -1,6 +1,6 @@
 # Inventory capability index
 
-IN-01 is implemented in source and mounted in AppModule. Focused offline checks pass; migration and real PostgreSQL behavior are unverified and require separate authorization. [Evidence and limits](features/stock-cycle/phase-tracker.md#in-01-source-and-offline-verification--2026-12-11).
+IN-01 is implemented in source, mounted in AppModule and accepted under the recorded source and offline evidence scope. Migration and real PostgreSQL behavior remain unverified and require separate authorization. [Acceptance and limits](features/stock-cycle/phase-tracker.md#in-01-acceptance-and-closeout--2026-12-12).
 
 | Capability | Public entry point | Purpose | Important constraints |
 | --- | --- | --- | --- |

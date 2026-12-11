@@ -13,7 +13,7 @@ Restaurants should have local control over their operations without a separate s
 - ✅ **Backend development accepted:** business setup, staff access, menu, order capture, kitchen, billing and cashier shifts have accepted backend scopes. Operational release validation remains separate.
 - ✅ **Frontend foundation and initial menu setup accepted:** menu acceptance covers the recorded local walkthrough; broader UI and recovery verification remain open.
 - 🔄 **Staff screens:** the cashier-to-Kitchen development journey is accepted and merged; independent UI readiness remains pending.
-- ⏳ **Full trading flow and release:** amendments, reconnect, receipt output, deployment, backup and recovery remain incomplete or unaccepted. Inventory is in discovery.
+- ⏳ **Full trading flow and release:** amendments, reconnect, receipt output, deployment, backup and recovery remain incomplete or unaccepted. Inventory IN-01 is accepted under source and offline evidence limits; database verification is deferred.
 
 See the [project tracker](docs/planning/TRACKER.md) for current work and evidence limits, the [frontend overview](docs/planning/frontend/TRACKER.md) for client status, and [known issues](KNOWN-ISSUES.md) for outstanding problems.
 

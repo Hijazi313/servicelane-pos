@@ -1,6 +1,6 @@
 # Stock cycle — phase tracker
 
-Parent: [Inventory](../../README.md). Specification: [spec.md](spec.md). Owner: current solo agent. IN-01 implementation active; database execution is not authorized.
+Parent: [Inventory](../../README.md). Specification: [spec.md](spec.md). IN-01 is accepted and closed under the source and offline evidence limits; database execution is not authorized.
 
 ## Authorization and assignment
 
@@ -17,7 +17,7 @@ On 2026-12-11 the user authorized IN-01 backend implementation, migration source
 | Phase | Outcome | Status | Exit / evidence |
 | --- | --- | --- | --- |
 | IN-00 | Agree initial stock cycle and record representative examples. | complete | User-directed scope closeout; [decisions](decisions.md) and [examples](spec.md#acceptance-examples) recorded. Detailed design and open questions remain pending. |
-| IN-01 | Stock items and manual movements. | active | [Manual stock criteria](spec.md#manual-stock-phase--approved); specification and source work approved; implementation acceptance and persistence verification pending. |
+| IN-01 | Stock items and manual movements. | complete | User accepted source and offline evidence scope; PostgreSQL verification deferred. [Closeout](#in-01-acceptance-and-closeout--2026-12-12). |
 | IN-02 onward | Recipe setup, automatic consumption and cancellation integration. | proposed | IN-01 and agreed cross-module behavior; phase boundaries and authorization remain pending. |
 
 Proposed dependency order after discovery: (1) stock items, units, movements and balances; (2) recipe/direct-item configuration against existing Menu identities; (3) Kitchen dispatch/preparation integration and immutable consumption snapshots; (4) cancellation integration using the agreed rule. Later stages depend on earlier capabilities; exact scope, acceptance and authorization remain open. Cancellation must be available before claiming the affected complete trading workflow is ready.
@@ -28,7 +28,7 @@ Proposed dependency order after discovery: (1) stock items, units, movements and
 
 ## Completion shape
 
-IN-00 delivers agreed scope, recorded decisions, proposed examples and a dependency order. The IN-01 API and persistence source are implemented and mounted; the generated migration has not been applied and user acceptance remains separate. Printing, per-dish timing and complex batch workflows remain outside the initial cycle.
+IN-00 delivers agreed scope, recorded decisions, proposed examples and a dependency order. The IN-01 API and persistence source are implemented and mounted and accepted under the recorded development scope; migration application and database behavior remain unverified. Printing, per-dish timing and complex batch workflows remain outside the initial cycle.
 
 ## Evidence and handoff
 
@@ -50,8 +50,14 @@ On Node 24.21.0, `npm run test:inventory --prefix apps/api` passed 21 focused te
 
 On 2026-12-12 the user deferred database verification and directed that IN-01 remain marked implemented in source, with database behavior unverified. No database verification procedure or execution is requested now. Implementation acceptance remains separate and has not been given. Migration 0010 has not been executed in this work; a later database check and execution require separate authorization. Recipes, Kitchen deductions and cancellation are outside IN-01. Incidents: none confirmed for this source work; prior incident prevention review remains pending.
 
-## Thread handoff — 2026-12-12
+## Earlier thread handoff — 2026-12-12
 
 IN-01 remains implemented in source with 21 prior focused offline checks; it is not user-accepted. The user deferred database verification, and no database execution, migration application or verification procedure is authorized by that deferral. In the next thread, review the implementation against the approved manual-stock contract and its recorded offline evidence, then discuss acceptance separately. Do not interpret this handoff as authorization for database access, deployment, publication or the recipe/Kitchen phases.
 
 Work is in the shared checkout on `codex/in-01-inventory-design`, based on local `main` at `310c921`. The [cursor and shared HTTP follow-ups](../../../../../../../../KNOWN-ISSUES.md#ki-02--kitchen-queue-cursors-do-not-survive-api-restarts) remain separate. Incidents: none confirmed for this closeout; the incident log's review date is overdue, with 26 entries explicitly marked user review pending (eight entries have open status, with overlap).
+
+## IN-01 acceptance and closeout — 2026-12-12
+
+The user accepted IN-01 under the recorded source and offline evidence limits and authorized local documentation closeout only. The preceding review found no confirmed material source defect; the 21 prior focused offline checks were not rerun for closeout. IN-01 is complete under this revised development scope, not a claim of verified database behavior or release readiness. Migration 0010 has not been executed in this work. PostgreSQL migration, transactions, concurrency, rollback, durability, restart and performance remain unverified and deferred.
+
+The user noted that later manual testing can support marking the phase or database behavior verified. Record the actual test and its scope when available; a manual result establishes only the behavior exercised, and concurrency or recovery claims require corresponding evidence. Future database access and migration execution need separate authorization. IN-02 onward remains proposed; no later phase, deployment or publication is authorized by this closeout. Work remains local on `codex/in-01-inventory-design`. Incidents: none confirmed for this closeout; the incident review is overdue, with 26 entries marked user review pending.
