@@ -19,14 +19,14 @@ export async function request(path: string, options?: RequestInit): Promise<unkn
   return response.json();
 }
 
-export async function write(path: string, method: 'POST' | 'PUT', body?: object): Promise<unknown> {
+export async function write(path: string, method: 'POST' | 'PUT', body?: object, headers?: Record<string, string>): Promise<unknown> {
   const proof = await request('auth/csrf');
   if (typeof proof !== 'object' || proof === null || !('csrfToken' in proof) || typeof proof.csrfToken !== 'string') {
     throw new Error('Unexpected CSRF response');
   }
   return request(path, {
     method,
-    headers: { 'X-CSRF-Token': proof.csrfToken, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { 'X-CSRF-Token': proof.csrfToken, ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
 }

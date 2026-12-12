@@ -6,6 +6,7 @@ import { CashierScreen } from '../features/cashier/cashier-screen';
 import { DrawerManagement } from '../features/cashier/drawer-management';
 import { SettingsScreen, PaymentSettings } from '../features/cashier/settings-screen';
 import { KitchenScreen } from '../features/kitchen/kitchen-screen';
+import { InventoryScreen } from '../features/inventory/inventory-screen';
 
 const rootRoute = createRootRoute({ component: App });
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => <SessionGate require="staff"><HomeScreen /></SessionGate> });
@@ -37,7 +38,9 @@ function PaymentSettingsRoute() { const navigate = useNavigate(); return <Sessio
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsRoute });
 const paymentSettingsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings/payment', component: PaymentSettingsRoute });
 const kitchenRoute = createRoute({ getParentRoute: () => rootRoute, path: '/kitchen', component: KitchenRoute });
-export const router = createRouter({ routeTree: rootRoute.addChildren([homeRoute, menuRoute, cashierRoute, settingsRoute, paymentSettingsRoute, drawerManagementRoute, kitchenRoute, loginRoute, passwordRoute]) });
+function InventoryRoute() { const navigate = useNavigate(); return <SessionGate require="staff"><InventoryScreen onBack={() => void navigate({ to: '/' })}/></SessionGate>; }
+const inventoryRoute = createRoute({ getParentRoute: () => rootRoute, path: '/inventory', component: InventoryRoute });
+export const router = createRouter({ routeTree: rootRoute.addChildren([homeRoute, menuRoute, cashierRoute, settingsRoute, paymentSettingsRoute, drawerManagementRoute, kitchenRoute, inventoryRoute, loginRoute, passwordRoute]) });
 
 declare module '@tanstack/react-router' {
   interface Register { router: typeof router }
