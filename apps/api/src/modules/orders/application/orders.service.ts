@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { InstallationContext } from '../../business/public.js';
+import { ConsumptionSettingService, type InstallationContext } from '../../business/public.js';
 import { randomUUID } from 'node:crypto';
 import { AccessService, type Proof } from '../../authentication/public.js';
 import { MenuOrderResolver } from '../../menu/public.js';
@@ -13,7 +13,7 @@ export function snapshotFits(snapshot: OrderSnapshot): boolean {
 }
 @Injectable()
 export class OrdersService {
-  constructor(private readonly access: AccessService, private readonly menu: MenuOrderResolver, private readonly store: OrderStore, private readonly cursors: OrderListCursor) {}
+  constructor(private readonly access: AccessService, private readonly menu: MenuOrderResolver, private readonly store: OrderStore, private readonly cursors: OrderListCursor, private readonly consumptionSetting: ConsumptionSettingService) {}
   async create(proof: Proof, value: unknown): Promise<OrderSnapshot> {
     const { key, request } = parseOrderCapture(value, selection => this.menu.normalize(selection));
     return this.access.runIdentified(proof, async scope => {
@@ -42,7 +42,8 @@ export class OrdersService {
         currencyCode: first.currencyCode, scale: first.scale, totalMinor: checkedAmount(total), policy,
         ...(request.customer ? { customer: request.customer } : {}), ...(request.instructions ? { instructions: request.instructions } : {}), lines };
       if (!snapshotFits({ ...snapshot, orderNumber: '9223372036854775807' })) throw new OrdersError('ORDER_RESPONSE_CAPACITY');
-      return this.store.save(businessId, branchId, key, { snapshot, request }, scope.transaction);
+      const { event: consumptionEvent } = await this.consumptionSetting.get(scope);
+      return this.store.save(businessId, branchId, key, { snapshot, request, consumptionEvent }, scope.transaction);
     });
   }
   private async context(proof: Proof) {

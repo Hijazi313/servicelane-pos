@@ -6,5 +6,6 @@ import { MenuService } from './application/menu.service.js';
 import { MenuStore } from './application/menu-store.js';
 import { PostgresMenuStore } from './infrastructure/menu-store.js';
 import { MenuController } from './http/menu.controller.js';
-@Module({ imports: [AuthenticationModule, DatabaseModule], controllers: [MenuController], exports: [MenuOrderResolver], providers: [MenuOrderResolver, MenuService, { provide: MenuStore, useClass: PostgresMenuStore }] })
+import { MenuIdentityService } from './application/menu-identity.service.js';
+@Module({ imports: [AuthenticationModule, DatabaseModule], controllers: [MenuController], exports: [MenuOrderResolver, MenuIdentityService], providers: [MenuOrderResolver, MenuIdentityService, MenuService, { provide: MenuStore, useClass: PostgresMenuStore }] })
 export class MenuModule {}

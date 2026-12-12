@@ -39,13 +39,13 @@ test('concurrent attempts through actual authorization create one aggregate; inj
   await assert.rejects(() => failing.service.create(failing.proof, failing.body())); assert.equal(failing.state().orders.length, 0);
 });
 
-test('defaults/configurable limits, stale revisions and current admin/CSRF; foreign branch is not found', async () => {
+test('defaults/configurable limits, stale revisions and current staff/CSRF; foreign branch is not found', async () => {
   const h = fixture(); assert.deepEqual(await h.service.policy(h.proof), { maxLines: 50, maxQuantity: 100, revision: 0 });
   const body = h.body(); body.lines[0].quantity = 101; await rejects(() => h.service.create(h.proof, body), 'ORDER_LIMIT_EXCEEDED');
   await h.service.updatePolicy(h.proof, { maxLines: 500, maxQuantity: 1000, expectedRevision: 0 });
   await rejects(() => h.service.updatePolicy(h.proof, { maxLines: 1, maxQuantity: 1, expectedRevision: 0 }), 'STALE_ORDER_POLICY');
   const saved = await h.service.create(h.proof, body); assert.equal(saved.totalMinor, String(1234 * 101));
-  h.state().account.role = 'staff'; await rejects(() => h.service.updatePolicy(h.proof, { maxLines: 1, maxQuantity: 1, expectedRevision: 1 }), 'FORBIDDEN');
+  h.state().account.role = 'staff'; assert.equal((await h.service.updatePolicy(h.proof, { maxLines: 1, maxQuantity: 1, expectedRevision: 1 })).revision, 2);
   await rejects(() => h.service.create({ ...h.proof, csrf: 'wrong' }, h.body()), 'FORBIDDEN');
   h.installation.branchId = randomUUID(); h.state().account.branchIds = [h.installation.branchId];
   await rejects(() => h.service.get(h.proof, saved.id), 'ORDER_NOT_FOUND');
@@ -128,4 +128,15 @@ test('order numbers increase and remain stable on replay and preparation', async
   assert.equal(first.orderNumber, '1'); assert.equal(replay.orderNumber, first.orderNumber);
   assert.equal(second.orderNumber, '2');
   assert.equal((await h.service.get(h.proof, first.id)).orderNumber, first.orderNumber);
+});
+
+test('capture binds the setting once and replay preserves the captured rule', async () => {
+  const h = fixture(), body = h.body();
+  const captured = await h.service.create(h.proof, body);
+  assert.equal(h.state().orders[0].order.consumptionEvent, 'dispatch');
+  h.setConsumptionEvent('preparation-start');
+  assert.deepEqual(await h.service.create(h.proof, body), captured);
+  assert.equal(h.settingReads(), 1);
+  await h.service.create(h.proof, h.body());
+  assert.equal(h.state().orders[1].order.consumptionEvent, 'preparation-start');
 });

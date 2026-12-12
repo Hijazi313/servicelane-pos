@@ -48,3 +48,12 @@ export const businessDisplayHistory = pgTable('business_display_history', {
   foreignKey({ name: 'business_display_history_branch', columns: [table.businessId, table.branchId], foreignColumns: [branches.businessId, branches.id] }),
   check('business_display_history_revision_positive', sql`${table.revision} > 0`),
 ]);
+
+export const businessConsumptionSettings = pgTable('business_consumption_settings', {
+  businessId: uuid('business_id').primaryKey().references(() => businesses.id),
+  event: varchar('event', { length: 20 }).notNull(),
+  revision: integer('revision').notNull(),
+}, table => [
+  check('business_consumption_event', sql`${table.event} in ('dispatch', 'preparation-start')`),
+  check('business_consumption_revision', sql`${table.revision} > 0`),
+]);

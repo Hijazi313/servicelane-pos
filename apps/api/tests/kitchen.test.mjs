@@ -8,6 +8,23 @@ import { KitchenQueueCursor } from '../dist/orders-check/modules/kitchen/applica
 import { TICKET_RESPONSE_BYTES, queueRequest } from '../dist/orders-check/modules/kitchen/domain/preparation.js';
 const rejects = (work, code) => assert.rejects(work, error => error.code === code);
 
+test('triggering Kitchen events replay their original stock warning', async () => {
+  const h = fixture(); h.setEvent('dispatch');
+  const order = await h.capture(), dispatched = await h.kitchen.dispatch(h.proof, { orderId: order.id });
+  assert.deepEqual(dispatched.stockWarning, { items: [] });
+  const prepared = await h.kitchen.advance(h.proof, dispatched.id, { state: 'preparing', expectedRevision: 0 });
+  assert.equal(prepared.stockWarning, undefined);
+  const replay = await h.kitchen.dispatch(h.proof, { orderId: order.id });
+  assert.equal(replay.state, 'preparing'); assert.deepEqual(replay.stockWarning, dispatched.stockWarning);
+  h.setEvent('preparation-start');
+  const next = await h.capture(), queued = await h.kitchen.dispatch(h.proof, { orderId: next.id });
+  assert.equal(queued.stockWarning, undefined);
+  const started = await h.kitchen.advance(h.proof, queued.id, { state: 'preparing', expectedRevision: 0 });
+  assert.deepEqual(started.stockWarning, { items: [] });
+  assert.deepEqual(await h.kitchen.advance(h.proof, queued.id, { state: 'preparing', expectedRevision: 0 }), started);
+  assert.equal((await h.kitchen.get(h.proof, queued.id)).stockWarning, undefined);
+});
+
 test('dispatch retry and concurrent model create one scoped ticket; immutable history and rollback', async () => {
   const h = fixture(), order = await h.capture();
   assert.equal(h.records().length, 0);
@@ -80,7 +97,7 @@ test('reserve final response growth at inclusive UTF-8 boundary and reject overs
   const remaining = TICKET_RESPONSE_BYTES - Buffer.byteLength(JSON.stringify(reserved));
   base.preparation.instructions = 'é'.repeat(Math.floor(remaining / 2)) + 'x'.repeat(remaining % 2);
   assert.equal(ticketFits(base), true); base.preparation.instructions += 'x'; assert.equal(ticketFits(base), false);
-  const failing = new KitchenService(h.access, { get: async () => base.preparation }, h.kitchenStore);
+  const failing = new KitchenService(h.access, { get: async () => base.preparation, consumptionEvent: async () => 'preparation-start' }, h.kitchenStore, h.consumption);
   await rejects(() => failing.dispatch(h.proof, { orderId: randomUUID() }), 'TICKET_CAPACITY'); assert.equal(h.records().length, 1);
 });
 
@@ -98,7 +115,7 @@ test('queue tokens reject tampering, different scope/limit and service restart',
   const scoped = codec.issue({ after: '1', fence: '2' }, h.installation, 1);
   assert.throws(() => codec.read(scoped, { ...h.installation, branchId: randomUUID() }, 1), error => error.code === 'INVALID_KITCHEN_CURSOR');
   assert.throws(() => codec.read(scoped, { ...h.installation, businessId: randomUUID() }, 1), error => error.code === 'INVALID_KITCHEN_CURSOR');
-  const restarted = new KitchenService(h.access, h.preparation, h.kitchenStore);
+  const restarted = new KitchenService(h.access, h.preparation, h.kitchenStore, h.consumption);
   await rejects(() => restarted.list(h.proof, { limit: 1, cursor: token }), 'INVALID_KITCHEN_CURSOR');
   assert.equal((await restarted.list(h.proof, { limit: 1 })).tickets.length, 1);
 });
@@ -107,4 +124,29 @@ test('unexpected persistence failures preserve the original error for the HTTP b
   const h = fixture(), failure = new Error('PrivateFailure');
   const service = new KitchenService(h.access, h.preparation, { ...h.kitchenStore, maximum: async () => { throw failure; } });
   await assert.rejects(service.list(h.proof, {}), error => error === failure);
+});
+
+test('Kitchen and Inventory roll back together when a consumption write fails', async () => {
+  const { ConsumptionService } = await import('../dist/orders-check/modules/inventory/application/consumption.service.js');
+  const h = fixture(); h.setEvent('dispatch');
+  let balance = 1000n, revision = 1n, saved, fail = true;
+  const run = h.access.runIdentified.bind(h.access);
+  h.access.runIdentified = (proof, work) => run(proof, async scope => {
+    const before = { balance, revision, saved: structuredClone(saved) };
+    try { return await work(scope); } catch (error) { ({ balance, revision, saved } = before); throw error; }
+  });
+  const recipes = { get: async () => ({ state: 'tracked', revision: 1, ingredients: [{ stockItemId: 'stock', quantity: '1' }] }) };
+  const inventory = { item: async () => ({ id: 'stock', name: 'Egg', unit: 'each', amount: balance, revision }),
+    appendMovement: async (_scope, movement) => { balance = movement.balanceAfter; revision = movement.revision; if (fail) throw new Error('injected movement failure'); } };
+  const persistence = { get: async () => structuredClone(saved), save: async (_scope, _id, value) => { saved = structuredClone(value); },
+    setWarning: async (_scope, _id, warning) => { saved.warning = structuredClone(warning); } };
+  const kitchen = new KitchenService(h.access, h.preparation, h.kitchenStore, new ConsumptionService(recipes, inventory, persistence));
+  const order = await h.capture();
+  await assert.rejects(() => kitchen.dispatch(h.proof, { orderId: order.id }), /injected movement failure/);
+  assert.equal(balance, 1000n); assert.equal(revision, 1n); assert.equal(saved, undefined); assert.equal(h.records().length, 0);
+  fail = false;
+  const ticket = await kitchen.dispatch(h.proof, { orderId: order.id });
+  assert.equal(balance, -1000n); assert.equal(revision, 2n); assert.equal(h.records().length, 1);
+  assert.deepEqual(ticket.stockWarning.items, [{ stockItemId: 'stock', name: 'Egg', balanceAfter: '-1' }]);
+  assert.deepEqual(await kitchen.dispatch(h.proof, { orderId: order.id }), ticket); assert.equal(revision, 2n);
 });

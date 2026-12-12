@@ -8,3 +8,5 @@ export {
 
 export { DisplaySettingsService } from './application/display-settings.service.js';
 export { DisplaySettingsError, type DisplayView } from './application/display-settings.js';
+export { ConsumptionSettingService } from './application/consumption-setting.service.js';
+export { ConsumptionSettingError, type ConsumptionEvent, type ConsumptionSetting } from './application/consumption-setting.js';

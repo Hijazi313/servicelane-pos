@@ -41,7 +41,8 @@ function movementRecord(
     row.type !== "opening" &&
     row.type !== "receipt" &&
     row.type !== "waste" &&
-    row.type !== "count"
+    row.type !== "count" &&
+    row.type !== "consumption"
   )
     throw new Error("Invalid inventory movement");
   return {
@@ -56,6 +57,8 @@ function movementRecord(
     reason: row.reason,
     countedQuantity: row.countedQuantity,
     package: row.packageSnapshot,
+    ...(row.orderId ? { orderId: row.orderId } : {}),
+    ...(row.consumptionEvent === 'dispatch' || row.consumptionEvent === 'preparation-start' ? { consumptionEvent: row.consumptionEvent } : {}),
   };
 }
 
@@ -396,6 +399,8 @@ export class PostgresInventoryStore extends InventoryStore {
         reason: movement.reason,
         countedQuantity: movement.countedQuantity,
         packageSnapshot: movement.package,
+        orderId: movement.orderId,
+        consumptionEvent: movement.consumptionEvent,
       });
   }
 }

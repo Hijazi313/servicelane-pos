@@ -29,7 +29,9 @@ Feature trackers own progress, evidence, authorization and handoffs. The coordin
 
 The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was verified at `e32c065` for this work; PR #38 merged order listing.
 
-No active implementation workstream is recorded in this checkout; Inventory frontend integration is complete.
+| Workstream | Branch | Checkout / owner | Base | Publication | Owning tracker |
+| --- | --- | --- | --- | --- | --- |
+| IN-02 integration | `codex/in-02-consumption-merge` | Isolated merge checkout / coordinator | `main` | Local; publication authorized | [Stock cycle](../../apps/api/src/modules/inventory/docs/features/stock-cycle/phase-tracker.md#in-02-implementation-start--2026-12-13) |
 
 ## Historical records
 

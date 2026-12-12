@@ -1,12 +1,14 @@
 import type { TransactionContext } from '../../../infrastructure/database/transaction.js';
 import type { OrderPreparation } from '../../orders/public.js';
 import type { TicketState } from '../domain/preparation.js';
+import type { StockWarning } from '../../inventory/public.js';
 export interface KitchenScope { businessId: string; branchId: string }
 export interface TicketSummary {
   id: string; orderId: string; orderNumber: string; capturedAt: string; dispatchedAt: string; state: TicketState; revision: number;
 }
 export interface TicketView extends TicketSummary {
   preparation: OrderPreparation; preparingAt?: string; readyAt?: string;
+  stockWarning?: StockWarning;
 }
 export interface TicketRecord extends TicketView {
   dispatchedBy: string; preparingBy?: string; readyBy?: string;

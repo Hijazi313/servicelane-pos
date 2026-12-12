@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { AuthorizedScope } from '../../authentication/public.js';
+import type { TransactionContext } from '../../../infrastructure/database/transaction.js';
 import { OrderStore } from './order-store.js';
 
 export interface OrderPreparation {
@@ -19,6 +20,13 @@ export interface OrderPreparation {
 @Injectable()
 export class OrderPreparationService {
   constructor(private readonly store: OrderStore) {}
+  consumptionEvent(scope: AuthorizedScope, orderId: string) {
+    return this.store.consumptionEvent(scope.installation.businessId, scope.installation.branchId, orderId, scope.transaction);
+  }
+  async hasCapturedAddOn(scope: { businessId: string; branchId: string }, orderId: string, addOnId: string, transaction?: TransactionContext): Promise<boolean> {
+    const order = await this.store.get(scope.businessId, scope.branchId, orderId, transaction);
+    return Boolean(order?.lines.some(line => line.unit.addOns.some(addOn => addOn.id === addOnId)));
+  }
   async get(scope: AuthorizedScope, orderId: string): Promise<OrderPreparation | undefined> {
     const { businessId, branchId } = scope.installation;
     const snapshot = await this.store.get(businessId, branchId, orderId, scope.transaction);

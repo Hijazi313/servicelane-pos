@@ -13,6 +13,8 @@ Kitchen dispatch, queue/read and state transitions are implemented. PostgreSQL K
 
 Only KitchenModule is exported for composition; no Kitchen application provider or persistence interface is exposed across modules.
 
+IN-02 source adds a saved `stockWarning` to the triggering dispatch or preparation response and its supported replay. Staff screens do not display it; database atomicity and other clients remain unverified. The [Inventory specification](../../inventory/docs/features/stock-cycle/spec.md#detailed-backend-contract--accepted) owns the contract.
+
 ## REST API adoption
 
 All four ticket routes adopted [REST API skill v0.4.0](../../../../../../.agents/skills/rest-api-contracts/SKILL.md) on **2026-10-25**. See the [contract](features/preparation/spec.md#rest-api-adoption--2026-10-25) for behavior and compatibility, and the [adoption record](features/preparation/phase-tracker.md#rest-api-adoption-result--2026-10-25) for the exact baseline, verification and limits. Reassess affected routes when the skill or convention changes.
