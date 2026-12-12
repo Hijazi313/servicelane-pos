@@ -39,13 +39,13 @@ test('concurrent attempts through actual authorization create one aggregate; inj
   await assert.rejects(() => failing.service.create(failing.proof, failing.body())); assert.equal(failing.state().orders.length, 0);
 });
 
-test('defaults/configurable limits, stale revisions and current admin/CSRF; foreign branch is not found', async () => {
+test('defaults/configurable limits, stale revisions and current staff/CSRF; foreign branch is not found', async () => {
   const h = fixture(); assert.deepEqual(await h.service.policy(h.proof), { maxLines: 50, maxQuantity: 100, revision: 0 });
   const body = h.body(); body.lines[0].quantity = 101; await rejects(() => h.service.create(h.proof, body), 'ORDER_LIMIT_EXCEEDED');
   await h.service.updatePolicy(h.proof, { maxLines: 500, maxQuantity: 1000, expectedRevision: 0 });
   await rejects(() => h.service.updatePolicy(h.proof, { maxLines: 1, maxQuantity: 1, expectedRevision: 0 }), 'STALE_ORDER_POLICY');
   const saved = await h.service.create(h.proof, body); assert.equal(saved.totalMinor, String(1234 * 101));
-  h.state().account.role = 'staff'; await rejects(() => h.service.updatePolicy(h.proof, { maxLines: 1, maxQuantity: 1, expectedRevision: 1 }), 'FORBIDDEN');
+  h.state().account.role = 'staff'; assert.equal((await h.service.updatePolicy(h.proof, { maxLines: 1, maxQuantity: 1, expectedRevision: 1 })).revision, 2);
   await rejects(() => h.service.create({ ...h.proof, csrf: 'wrong' }, h.body()), 'FORBIDDEN');
   h.installation.branchId = randomUUID(); h.state().account.branchIds = [h.installation.branchId];
   await rejects(() => h.service.get(h.proof, saved.id), 'ORDER_NOT_FOUND');

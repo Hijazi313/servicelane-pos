@@ -361,3 +361,11 @@ After source adoption completed, final D01 used isolated frozen source/harness/c
 - Impact: The user needed follow-up questions to understand the branch arrangement. A PR from the later branch would include the earlier commits unless the integration base or history is handled explicitly; no unintended push, merge or data loss occurred.
 - Correction: The agent explained the actual ancestry and acknowledged that related work should have remained on one topic branch. Both branches and all commits remain intact; consolidation and subsequent branch choice remain for the user to decide. This acknowledgment does not establish improved future branch decisions.
 - Prevention / user review: For related non-conflicting work, reuse an appropriate existing topic branch and separate changes with focused commits; create another branch only when it has a concrete purpose, and state inherited unpublished commits before proposing publication. This applies existing contribution guidance; no policy, skill, template or guardrail change proposed / pending.
+
+## INC-20261213-01 — IN-02 work stopped before the authorized outcome
+
+- Severity / status: S3 / corrected.
+- Violation and evidence: After authorization to implement IN-02 and the user's instruction not to stop, the assistant twice ended with incomplete work rather than continuing the authorized implementation. The handoffs accurately described the incomplete state.
+- Impact: The user had to repeat the request and implementation was delayed. No database or external changes occurred.
+- Correction: IN-02 source and offline evidence are recorded in the [stock-cycle tracker](../../apps/api/src/modules/inventory/docs/features/stock-cycle/phase-tracker.md#in-02-source-verification--2026-12-13); database verification and user acceptance remain separate.
+- Prevention / user review: No policy change proposed / pending.

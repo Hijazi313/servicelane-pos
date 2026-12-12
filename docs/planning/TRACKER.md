@@ -31,7 +31,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Workstream | Branch | Checkout / owner | Base | Publication | Owning tracker |
 | --- | --- | --- | --- | --- | --- |
-| IN-02 planning | `codex/in-02-consumption-plan` | Shared checkout / coordinator | `main` | Local only — publication unauthorized | [Stock cycle](../../apps/api/src/modules/inventory/docs/features/stock-cycle/phase-tracker.md#in-02-planning--2026-12-12) |
+| IN-02 integration | `codex/in-02-consumption-merge` | Isolated merge checkout / coordinator | `main` | Local; publication authorized | [Stock cycle](../../apps/api/src/modules/inventory/docs/features/stock-cycle/phase-tracker.md#in-02-implementation-start--2026-12-13) |
 
 ## Historical records
 
