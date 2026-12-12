@@ -18,7 +18,8 @@ On 2026-12-11 the user authorized IN-01 backend implementation, migration source
 | --- | --- | --- | --- |
 | IN-00 | Agree initial stock cycle and record representative examples. | complete | User-directed scope closeout; [decisions](decisions.md) and [examples](spec.md#acceptance-examples) recorded. Detailed design and open questions remain pending. |
 | IN-01 | Stock items and manual movements. | complete | User accepted source and offline evidence scope; PostgreSQL verification deferred. [Closeout](#in-01-acceptance-and-closeout--2026-12-12). |
-| IN-02 onward | Recipe setup, automatic consumption and cancellation integration. | proposed | IN-01 and agreed cross-module behavior; phase boundaries and authorization remain pending. |
+| IN-02 | Recipe setup and whole-order Kitchen consumption. | proposed | [Proposed behavior and criteria](spec.md#in-02-recipe-driven-consumption--proposed-for-review); product decisions, contract and implementation authorization pending. |
+| Later | Whole-order cancellation integration; purchasing and receiving. | proposed | Cancellation is a prerequisite to the complete trading workflow; PO/GRN requires separate discovery and authorization. |
 
 Proposed dependency order after discovery: (1) stock items, units, movements and balances; (2) recipe/direct-item configuration against existing Menu identities; (3) Kitchen dispatch/preparation integration and immutable consumption snapshots; (4) cancellation integration using the agreed rule. Later stages depend on earlier capabilities; exact scope, acceptance and authorization remain open. Cancellation must be available before claiming the affected complete trading workflow is ready.
 
@@ -61,3 +62,13 @@ Work is in the shared checkout on `codex/in-01-inventory-design`, based on local
 The user accepted IN-01 under the recorded source and offline evidence limits and authorized local documentation closeout only. The preceding review found no confirmed material source defect; the 21 prior focused offline checks were not rerun for closeout. IN-01 is complete under this revised development scope, not a claim of verified database behavior or release readiness. Migration 0010 has not been executed in this work. PostgreSQL migration, transactions, concurrency, rollback, durability, restart and performance remain unverified and deferred.
 
 The user noted that later manual testing can support marking the phase or database behavior verified. Record the actual test and its scope when available; a manual result establishes only the behavior exercised, and concurrency or recovery claims require corresponding evidence. Future database access and migration execution need separate authorization. IN-02 onward remains proposed; no later phase, deployment or publication is authorized by this closeout. Work remains local on `codex/in-01-inventory-design`. Incidents: none confirmed for this closeout; the incident review is overdue, with 26 entries marked user review pending.
+
+## IN-02 planning — 2026-12-12
+
+The user requested planning and documentation only, with no implementation, database access, migrations, installation, deployment or later-phase activation. [Proposed scope and acceptance](spec.md#in-02-recipe-driven-consumption--proposed-for-review) and [decisions](decisions.md#in-02-planning-proposals--2026-12-12) identify prerequisites and review choices. The user confirmed that missing recipes block dispatch unless the selection is explicitly marked untracked; mapping details remain open. Other product choices and source authorization remain pending. IN-01 remains accepted under its prior source/offline limits; runtime persistence remains unverified.
+
+| Active task | Status | Evidence / exit |
+| --- | --- | --- |
+| Define IN-02 scope and review choices | awaiting acceptance | Review the proposed criteria and blocking choices; then specify contracts before any separately authorized implementation. |
+
+Completion shape: a reviewable backend consumption proposal and explicit cancellation dependency, not working recipes or a complete trading flow. PO/GRN remains independent future discovery. No tests or database operations were run for this documentation. Incidents: the communication concern is recorded as a [skill gotcha](../../../../../../../../.agents/skills/spec-driven-delivery/gotchas/open-decisions-in-handoffs.md); earlier incident prevention review remains pending. The pending count was not verified for this handoff.

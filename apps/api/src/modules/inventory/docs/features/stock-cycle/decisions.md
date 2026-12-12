@@ -37,5 +37,17 @@ The simpler manual-only approach was considered, but the user requires automatic
 | --- | --- |
 | Cancellation implementation and concurrent preparation start? | Define ownership, staff confirmation and conflict behavior consistent with IN-D02. |
 | Exact event semantics, default and setting-binding point? | Verify Kitchen event semantics and apply a changed setting only to new orders. |
-| Missing recipe or intentionally untracked sale item? | Define visible outcome without inventing stock usage. |
+| Recipe mapping details? | Define selection identities and actionable feedback under the confirmed missing-recipe rule below. |
 | Other base units or fractional individual items? | Outside the approved initial unit set; revisit only when a restaurant workflow establishes a need. |
+
+## IN-02 planning proposals — 2026-12-12
+
+These recommendations are open for user review unless marked confirmed; they do not otherwise change IN-D01–03.
+
+| Decision | Recommendation and consequence |
+| --- | --- |
+| Event and binding | Support dispatch and queued → preparing; bind the selected business rule when Orders captures an order, so a setting change applies only to new orders. Choose the initial default explicitly. Define treatment of orders already captured without a saved rule before implementation. |
+| Recipe gaps | **Confirmed by user, 2026-12-12:** Require a recipe or explicit untracked selection; block dispatch with actionable feedback if missing. This requires setup before service. Detailed mapping and feedback remain to be designed. |
+| Snapshot | Resolve from captured order composition once at dispatch, in one consistent view; preserve that snapshot for either event and for retries. |
+| Cancellation | Deliver as a separately specified dependent increment before claiming the trading workflow complete; preserve IN-D02, serialize against preparation, and explicitly handle printed-ticket confirmation. Decide the owner and financial interaction with the cancellation design. |
+| Purchasing | Continue manual receipts in this phase. PO/GRN discovery can proceed independently; supplier, ordering and delivery needs decide its later scope. |
