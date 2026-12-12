@@ -1,11 +1,10 @@
 # Web capability index
 
-| Inventory | [Inventory screen](../src/features/inventory/inventory-screen.tsx) | Manual frontend accepted under user-directed development scope; user-reported persistence and synthetic review are recorded, while independent UI measurements and database concurrency and recovery remain deferred. [Evidence and limits](../../../docs/planning/frontend/inventory.md). |
-
 Identity-only source change: signed-in staff can access Menu. Inactivity settings were removed; sessions expire after 12 hours or revocation. Browser verification remains pending; earlier administrator-only descriptions below are historical.
 
 | Capability | Entry point | Status and constraints |
 | --- | --- | --- |
+| Inventory | [Inventory screen](../src/features/inventory/inventory-screen.tsx) | Manual frontend accepted under user-directed development scope; user-reported persistence and synthetic review are recorded, while independent UI measurements and database concurrency and recovery remain deferred. [Evidence and limits](../../../docs/planning/frontend/inventory.md). |
 | Staff access client | [Application](../src/app/app.tsx), [access operations](../src/features/access/access-api.ts), [screens](../src/features/access/access-screens.tsx), [routes](../src/app/router.tsx) | Login, required password change, server-checked home placeholder and logout source implemented with explicit paths. The user reports local HTTPS login, logout, re-login and hard refresh. Full route/session behavior and production hosting remain unverified; see [tracker](../../../docs/planning/frontend-access/phase-tracker.md). |
 | Session inactivity settings | — | Removed from active navigation and API; the 12-hour maximum remains. |
 

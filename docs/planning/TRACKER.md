@@ -31,7 +31,7 @@ The frontend foundation/access PR was integrated at `edf58d9`. Remote `main` was
 
 | Work | Branch and checkout | Owner | Base and publication | Handoff |
 | --- | --- | --- | --- | --- |
-| Inventory frontend, accepted; branch push authorized | `codex/inventory-frontend`, `/Users/macbookpro/Documents/personal/restaurant-pos-custom` | solo builder | merged `origin/main` at `e9a3056`; PR and merge separate | [Frontend tracker](frontend/inventory.md) |
+| Inventory frontend, accepted; integration in progress | `codex/inventory-frontend`, `/Users/macbookpro/Documents/personal/restaurant-pos-custom` | solo builder | [PR #51](https://github.com/Hijazi313/servicelane-pos/pull/51) against `main` | [Frontend tracker](frontend/inventory.md) |
 
 ## Historical records
 
