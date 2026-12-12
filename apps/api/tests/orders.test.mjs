@@ -129,3 +129,14 @@ test('order numbers increase and remain stable on replay and preparation', async
   assert.equal(second.orderNumber, '2');
   assert.equal((await h.service.get(h.proof, first.id)).orderNumber, first.orderNumber);
 });
+
+test('capture binds the setting once and replay preserves the captured rule', async () => {
+  const h = fixture(), body = h.body();
+  const captured = await h.service.create(h.proof, body);
+  assert.equal(h.state().orders[0].order.consumptionEvent, 'dispatch');
+  h.setConsumptionEvent('preparation-start');
+  assert.deepEqual(await h.service.create(h.proof, body), captured);
+  assert.equal(h.settingReads(), 1);
+  await h.service.create(h.proof, h.body());
+  assert.equal(h.state().orders[1].order.consumptionEvent, 'preparation-start');
+});

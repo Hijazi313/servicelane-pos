@@ -17,7 +17,8 @@ function movementView(value: MovementRecord): MovementView {
   return { id: value.id, itemId: value.itemId, type: value.type, delta: formatQuantity(value.delta), balanceAfter: formatQuantity(value.balanceAfter),
     revision: value.revision.toString(), negativeBalance: value.balanceAfter < 0n, createdAt: value.createdAt, actorId: value.actorId,
     reason: value.reason, countedQuantity: value.countedQuantity === null ? null : formatQuantity(value.countedQuantity),
-    package: value.package === null ? null : { id: value.package.id, label: value.package.label, baseQuantity: value.package.baseQuantity, count: value.package.count } };
+    package: value.package === null ? null : { id: value.package.id, label: value.package.label, baseQuantity: value.package.baseQuantity, count: value.package.count },
+    ...(value.orderId ? { orderId: value.orderId } : {}), ...(value.consumptionEvent ? { consumptionEvent: value.consumptionEvent } : {}) };
 }
 
 // Inspect a stored JSON object without trusting its shape.

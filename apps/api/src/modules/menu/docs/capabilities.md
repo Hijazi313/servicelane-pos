@@ -13,6 +13,7 @@ Source capabilities have focused offline and bounded PostgreSQL evidence; migrat
 | Transactional order resolution | [MenuOrderResolver via public.ts](../public.ts) | Structurally normalize selections without catalogue I/O; batch-resolve selected names/composition and exact unit minor amounts from one snapshot | OR-01 consumer extension; semantic MenuError reasons are exported without HTTP status; caller supplies active authorized scope; no nested authorization/transaction, writes or foreign persistence exposure; focused Orders offline and bounded PostgreSQL consumer integration evidence; [limits](../../orders/docs/features/capture/phase-tracker.md#persistence-integration-result--2026-10-21) |
 
 | HTTP error translation | [http/public.ts](../http/public.ts) | Translate semantic Menu error reasons to the existing HTTP statuses | HTTP consumers only; MenuController and Orders filter reuse this mapping; domain/application layers do not import it |
+| Recipe selection identity | [MenuIdentityService via public.ts](../public.ts) | Check a business-owned variant or add-on, including inactive definitions | IN-02 source under verification; callers supply trusted business scope and may supply an authorized transaction. |
 
 See the [module overview](README.md) for boundaries and links to specifications and delivery evidence.
 

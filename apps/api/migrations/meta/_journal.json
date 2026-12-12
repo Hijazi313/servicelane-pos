@@ -78,6 +78,13 @@
       "when": 1797010776768,
       "tag": "0010_bright_norrin_radd",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797102386902,
+      "tag": "0011_black_doctor_octopus",
+      "breakpoints": true
     }
   ]
 }

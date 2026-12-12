@@ -5,6 +5,7 @@ import {
   foreignKey,
   uniqueIndex,
   jsonb,
+  integer,
   pgTable,
   unique,
   uuid,
@@ -93,6 +94,8 @@ export const stockMovements = pgTable(
       baseQuantity: string;
       count: string;
     }>(),
+    orderId: uuid("order_id"),
+    consumptionEvent: varchar("consumption_event", { length: 20 }),
   },
   (t) => [
     unique("inventory_movement_scope_sequence").on(
@@ -112,10 +115,36 @@ export const stockMovements = pgTable(
     }),
     check(
       "inventory_movement_type",
-      sql`${t.type} in ('opening','receipt','waste','count')`,
+      sql`${t.type} in ('opening','receipt','waste','count','consumption')`,
     ),
   ],
 );
+
+export const inventoryRecipes = pgTable('inventory_recipes', {
+  businessId: uuid('business_id').notNull(),
+  kind: varchar('kind', { length: 10 }).notNull(),
+  selectionId: uuid('selection_id').notNull(),
+  state: varchar('state', { length: 10 }).notNull(),
+  revision: integer('revision').notNull(),
+  ingredients: jsonb('ingredients').$type<{ stockItemId: string; quantity: string }[]>().notNull(),
+}, t => [
+  unique('inventory_recipe_identity').on(t.businessId, t.kind, t.selectionId),
+  check('inventory_recipe_kind', sql`${t.kind} in ('variant', 'add-on')`),
+  check('inventory_recipe_state', sql`${t.state} in ('tracked', 'untracked')`),
+  check('inventory_recipe_revision', sql`${t.revision} > 0`),
+]);
+
+export const inventoryConsumptions = pgTable('inventory_consumptions', {
+  businessId: uuid('business_id').notNull(),
+  branchId: uuid('branch_id').notNull(),
+  orderId: uuid('order_id').notNull(),
+  event: varchar('event', { length: 20 }).notNull(),
+  snapshot: jsonb('snapshot').$type<{ items: import('../application/consumption-store.js').ConsumptionSnapshot[]; recipes: import('../application/consumption-store.js').SnapshotRecipe[] }>().notNull(),
+  warning: jsonb('warning').$type<{ items: { stockItemId: string; name: string; balanceAfter: string }[] }>(),
+}, t => [
+  unique('inventory_consumption_order').on(t.businessId, t.branchId, t.orderId),
+  check('inventory_consumption_event', sql`${t.event} in ('dispatch', 'preparation-start')`),
+]);
 export const stockRetries = pgTable(
   "inventory_retries",
   {

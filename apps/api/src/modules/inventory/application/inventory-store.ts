@@ -5,9 +5,10 @@ export interface InventoryScope { businessId: string; branchId: string }
 export interface PackageView { id: string; label: string; baseQuantity: string }
 export interface ItemView { id: string; name: string; unit: StockUnit; balance: string; revision: string; negativeBalance: boolean; packages: PackageView[] }
 export interface MovementView {
-  id: string; itemId: string; type: 'opening' | 'receipt' | 'waste' | 'count'; delta: string;
+  id: string; itemId: string; type: 'opening' | 'receipt' | 'waste' | 'count' | 'consumption'; delta: string;
   balanceAfter: string; revision: string; negativeBalance: boolean; createdAt: string; actorId: string;
   reason: string | null; countedQuantity: string | null; package: (PackageView & { count: string }) | null;
+  orderId?: string; consumptionEvent?: 'dispatch' | 'preparation-start';
 }
 export interface ItemRecord { id: string; name: string; unit: StockUnit; amount: bigint; revision: bigint }
 export interface PackageRecord { id: string; label: string; factor: bigint }
@@ -15,6 +16,7 @@ export interface MovementRecord {
   id: string; itemId: string; type: MovementView['type']; delta: bigint; balanceAfter: bigint; revision: bigint;
   createdAt: string; actorId: string; reason: string | null; countedQuantity: bigint | null;
   package: MovementView['package'];
+  orderId?: string; consumptionEvent?: 'dispatch' | 'preparation-start';
 }
 export interface RetryRecord { request: unknown; result: unknown }
 

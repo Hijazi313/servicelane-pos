@@ -14,7 +14,7 @@ export function fixture() {
   const sessionToken = token(), csrf = token(), now = new Date();
   let state = { orders: [], policies: {}, catalogue: [], account: { id: randomUUID(), businessId: installation.businessId, branchIds: [installation.branchId], role: 'administrator', status: 'active', passwordChangeRequired: false }, session: { digest: digest(sessionToken), businessId: installation.businessId, createdAt: now, lastActivityAt: now, revokedAt: null, csrfToken: csrf } };
   state.session.accountId = state.account.id;
-  let queue = Promise.resolve(), active, reads = 0, failSave = false;
+  let queue = Promise.resolve(), active, reads = 0, failSave = false, consumptionEvent = 'dispatch', settingReads = 0;
   const accessStore = { async readIdentity(key) { return key === state.session.digest ? structuredClone({ session: state.session, account: state.account }) : undefined; }, run(work) {
     const result = queue.then(async () => {
       const before = structuredClone(state); active = { id: Symbol('synthetic') };
@@ -35,9 +35,10 @@ export function fixture() {
     get: async (business, branch, id) => structuredClone(state.orders.find(row => row.business === business && row.branch === branch && row.order.snapshot.id === id)?.order.snapshot),
     save: async (business, branch, key, order, tx) => { assert.equal(tx, active); const snapshot = { ...order.snapshot, orderNumber: String(state.orders.length + 1) }; state.orders.push({ business, branch, key, order: structuredClone({ ...order, snapshot }) }); if (failSave) throw new Error('synthetic private driver detail'); return snapshot; },
   };
-  const service = new OrdersService(access, menu, store, new OrderListCursor(Buffer.alloc(32, 42)));
+  const setting = { get: async scope => { assert.equal(scope.transaction, active); settingReads++; return { event: consumptionEvent, revision: 0 }; } };
+  const service = new OrdersService(access, menu, store, new OrderListCursor(Buffer.alloc(32, 42)), setting);
   const item = definition({ kind: 'item', name: 'Synthetic meal', active: true, sized: false, variants: [{ name: 'Default', price: '12.34', active: true }], addOnGroups: [] }, 'PKR');
   state.catalogue.push(item);
   const body = (changes = {}) => ({ retryKey: randomUUID(), currencyCode: 'PKR', scale: 2, lines: [{ selection: { offeringId: item.id }, quantity: 2, expectedUnitMinor: '1234' }], ...changes });
-  return { service, access, menu, store, body, item, installation, sessionToken, csrf, proof: { session: sessionToken, csrf }, state: () => state, reads: () => reads, failSave: () => { failSave = true; } };
+  return { service, access, menu, store, body, item, installation, sessionToken, csrf, proof: { session: sessionToken, csrf }, state: () => state, reads: () => reads, failSave: () => { failSave = true; }, setConsumptionEvent: value => { consumptionEvent = value; }, settingReads: () => settingReads };
 }

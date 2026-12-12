@@ -4,11 +4,11 @@ import { KitchenService } from '../dist/orders-check/modules/kitchen/application
 import { OrderPreparationService } from '../dist/orders-check/modules/orders/public.js';
 export function fixture() {
   const h = ordersFixture();
-  let records = [], sequence = 0n, active, failInsert = false, projectionReads = 0;
+  let records = [], consumptions = new Map(), sequence = 0n, active, failInsert = false, projectionReads = 0, event = 'preparation-start';
   const run = h.access.runIdentified.bind(h.access);
   h.access.runIdentified = (proof, work) => run(proof, async scope => {
-    const before = structuredClone(records); active = scope.transaction;
-    try { return await work(scope); } catch (error) { records = before; throw error; } finally { active = undefined; }
+    const before = structuredClone(records), beforeConsumptions = structuredClone(consumptions); active = scope.transaction;
+    try { return await work(scope); } catch (error) { records = before; consumptions = beforeConsumptions; throw error; } finally { active = undefined; }
   });
   const scoped = (row, scope) => row.scope.businessId === scope.businessId && row.scope.branchId === scope.branchId;
   const find = (scope, id) => records.find(row => scoped(row, scope) && row.ticket.id === id);
@@ -34,10 +34,15 @@ export function fixture() {
     } })),
   };
   const originalGet = h.store.get;
-  const preparation = new OrderPreparationService({ get: async (business, branch, id, tx) => {
+  const preparation = new OrderPreparationService({ consumptionEvent: async () => event, get: async (business, branch, id, tx) => {
     assert.equal(tx, active); projectionReads++; return originalGet(business, branch, id);
   } });
-  const kitchen = new KitchenService(h.access, preparation, store);
+  const consumption = {
+    get: async (_scope, id) => structuredClone(consumptions.get(id)),
+    prepare: async (_scope, order, event) => { const value = { event, snapshot: [], recipes: [], warning: null }; consumptions.set(order.orderId, value); return structuredClone(value); },
+    consume: async (_scope, id) => { const value = consumptions.get(id); value.warning = { items: [] }; return structuredClone(value.warning); },
+  };
+  const kitchen = new KitchenService(h.access, preparation, store, consumption);
   const capture = () => h.service.create(h.proof, h.body());
-  return { ...h, kitchen, kitchenStore: store, preparation, capture, records: () => records, failInsert: () => { failInsert = true; }, projectionReads: () => projectionReads };
+  return { ...h, kitchen, kitchenStore: store, preparation, consumption, setEvent: value => { event = value; }, capture, records: () => records, failInsert: () => { failInsert = true; }, projectionReads: () => projectionReads };
 }

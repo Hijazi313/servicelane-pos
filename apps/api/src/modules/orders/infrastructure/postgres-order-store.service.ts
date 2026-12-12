@@ -35,6 +35,13 @@ export class PostgresOrderStore extends OrderStore {
       .where(and(eq(capturedOrders.businessId, businessId), eq(capturedOrders.branchId, branchId), eq(capturedOrders.id, orderId)));
     return row ? { ...row.snapshot, orderNumber: row.orderNumber.toString() } : undefined;
   }
+  async consumptionEvent(businessId: string, branchId: string, orderId: string, transaction: TransactionContext) {
+    const [row] = await transactionDatabase(transaction).select({ event: capturedOrders.consumptionEvent }).from(capturedOrders)
+      .where(and(eq(capturedOrders.businessId, businessId), eq(capturedOrders.branchId, branchId), eq(capturedOrders.id, orderId)));
+    if (!row || row.event === null) return undefined;
+    if (row.event !== 'dispatch' && row.event !== 'preparation-start') throw new Error('Invalid stored consumption event');
+    return row.event;
+  }
   async list(businessId: string, branchId: string, limit: number, after?: OrderPosition): Promise<OrderSummary[]> {
     const createdAt = sql<string>`${capturedOrders.snapshot}->>'createdAt'`;
     const rows = await this.database.db.select({ snapshot: capturedOrders.snapshot, orderNumber: capturedOrders.orderNumber }).from(capturedOrders)

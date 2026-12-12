@@ -12,6 +12,7 @@ OR-01 source is implemented with focused offline and bounded PostgreSQL integrat
 | Capture limits | [OrdersController](../http/orders.controller.ts) `GET/PUT /api/v1/orders/capture-policy` | Business-scoped defaults and revision-checked configuration | Staff read; administrator + CSRF update; configurable within 500 lines/1,000 units; does not alter history or byte safeguards |
 
 | Preparation projection | [OrderPreparationService via public.ts](../public.ts) | Read captured preparation-only history in the caller’s authorized transaction | KT-01 source extension; no nested authorization/current Menu resolution, customer data, money or persistence export; offline projection checks only; Kitchen/PostgreSQL integration unverified |
+| Captured consumption rule | [OrderPreparationService via public.ts](../public.ts) | Read the event bound when an order was first captured | IN-02 source under verification; historical orders without a rule are not backfilled; database behavior unverified. |
 
 OrdersModule exports OrderPreparationService and OrderFinancialService for cross-module composition; no foreign persistence or order mutation service is exported.
 ## HTTP contract adoption — 2026-10-25
