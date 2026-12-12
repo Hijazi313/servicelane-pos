@@ -21,6 +21,7 @@ P1: a standalone component catalogue, arbitrary tenant theme editor, dark mode, 
 | --- | --- |
 | [Application theme](../../apps/web/src/app/theme.ts) | Defines the current primary color, font family and border radius for Ant Design. Inspect the code for current values. Business-provided branding is not implemented. |
 | [Global stylesheet](../../apps/web/src/styles.css) | Defines root colors and access-screen styling separately from the theme. This is an existing alignment gap, not a shared token palette. |
+| [Inventory screen](../../apps/web/src/features/inventory/inventory-screen.tsx) | Scopes 16 px text, 48 px controls and readable error and placeholder colors to its Ant Design components; independent rendered review is recorded in the Inventory frontend tracker. |
 
 Before introducing a token, inspect these sources and Ant Design's semantic tokens. Add or extend a token when an affected workflow needs a shared value, and explain that need in the change. Update this table when a source or its ownership changes.
 

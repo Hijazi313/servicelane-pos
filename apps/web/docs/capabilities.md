@@ -1,5 +1,7 @@
 # Web capability index
 
+| Inventory | [Inventory screen](../src/features/inventory/inventory-screen.tsx) | Manual frontend accepted under user-directed development scope; user-reported persistence and synthetic review are recorded, while independent UI measurements and database concurrency and recovery remain deferred. [Evidence and limits](../../../docs/planning/frontend/inventory.md). |
+
 Identity-only source change: signed-in staff can access Menu. Inactivity settings were removed; sessions expire after 12 hours or revocation. Browser verification remains pending; earlier administrator-only descriptions below are historical.
 
 | Capability | Entry point | Status and constraints |

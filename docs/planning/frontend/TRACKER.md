@@ -9,6 +9,7 @@ Last reconciled for cashier and Kitchen closeout: 2026-12-03, against the linked
 | Design and theme | Visual direction accepted in general; design decisions and representative browser/device verification remain pending. | [Design baseline](../../design/frontend-design-baseline.md) / [web setup](../../../apps/web/README.md) |
 | Kitchen preparation | Closed under the user-reported development walkthrough; independent UI and recovery checks deferred; [PR #43](https://github.com/Hijazi313/servicelane-pos/pull/43) merged. | [Scope and evidence](kitchen-screen.md) |
 | Cashier order capture | Closed under the user-reported journey walkthrough; independent UI and recovery checks deferred. List pagination and large-history performance remain unverified. | [Scope and evidence](cashier-order-capture.md) |
+| Inventory | Manual frontend accepted and closed under user-directed development scope; independent UI measurements and database concurrency and recovery remain deferred. | [Inventory frontend](inventory.md) |
 
 ## Proposed workflow roadmap
 
@@ -21,7 +22,7 @@ This sequence starts with the prerequisites for a fresh installation and follows
 | 3 | Cashier: menu selection and order capture | Implement the [approved first slice](cashier-order-capture.md) using the configured catalogue and [Orders capabilities](../../../apps/api/src/modules/orders/docs/capabilities.md). |
 | 4 | Kitchen preparation | Scope staff access to preparation queues and status changes using the [Kitchen plan](../../../apps/api/src/modules/kitchen/docs/README.md); coordinate the captured order-to-kitchen journey. |
 | 5 | Cashier shifts, billing and payment | [Cashier shift and settlement](cashier-settlement.md#user-directed-development-acceptance--2026-12-03) development increment accepted and closed under the user-directed evidence scope; policy editing, recovery and UI evidence remain open. Receipt and refund journeys remain separate. |
-| 6 | Inventory | Follow [Inventory discovery](../inventory/discovery.md); frontend behavior depends on agreed stock workflows and available contracts. |
+| 6 | Inventory | [Manual stock frontend accepted and closed](inventory.md); later automation and purchasing remain proposed. |
 | 7 | Reports | Identify audiences, reporting needs and available data before defining screens or contracts. |
 
 The later order is provisional and must be checked against actual operational dependencies during scoping. Menu maintenance beyond the initial catalogue belongs in its own agreed scope. A complete trading flow, printing, reconnect and operational recovery require separate integration evidence.

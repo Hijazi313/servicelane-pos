@@ -21,6 +21,7 @@ body { margin: 0; }
 .menu-drawer .ant-input, .menu-drawer .ant-input-number,
 .menu-drawer .ant-select-single .ant-select-selector { min-height: 48px; }
 .menu-drawer .ant-select-single { height: 48px; }
+.inventory-page .ant-btn, .inventory-drawer .ant-btn, .inventory-drawer .ant-drawer-close { min-width: 48px; min-height: 48px; }
 .cashier-main { max-width: 1500px; margin: 0 auto; padding: 32px 24px; }
 .cashier-page .ant-btn, .cashier-page .ant-input, .cashier-page .ant-input-number { min-height: 48px; }
 .cashier-page label { display: block; }
