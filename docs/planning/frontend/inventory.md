@@ -1,5 +1,9 @@
 # Inventory frontend
 
+## Integration — 2026-12-12
+
+The user authorized the complete GitHub integration journey. [PR #51](https://github.com/Hijazi313/servicelane-pos/pull/51) was squash-merged as `80ea67b7e860f53f5f251d5aac6eda016e9b6fdb`; PR title, documentation links and HTTP boundaries checks passed on head `277f5f050ffa0aacc87fa7bb60c012a24886c646`. The acceptance limits below remain unchanged. No deployment, database access or later phase was performed. Incidents: none confirmed for integration; incident review remains overdue with 26 entries marked user review pending.
+
 ## User acceptance and closeout — 2026-12-12
 
 The user accepted and closed the manual Inventory frontend development phase under the recorded evidence and deferred-check limits. The user-reported real-backend/database walkthrough below supports persistence across login and refresh for the actions observed. Synthetic browser review and focused mocked checks provide the recorded supporting evidence; the independent UI review did not pass, and precise desktop coverage, changed control sizes, applicable contrast states and a clean complete keyboard check are deferred. Database concurrency, recovery and the remaining database acceptance cases are also deferred. These deferrals do not establish production readiness or an independent UI pass.
